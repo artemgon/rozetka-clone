@@ -26,17 +26,19 @@ public class ProductRepository(CatalogDbContext context) : IProductRepository
             .AsNoTracking()
             .Include(p => p.Category)
             .Include(p => p.Brand)
+            .Include(p => p.Images)
             .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(searchTerm))
         {
             var term = searchTerm.Trim().ToLower();
             query = query.Where(p =>
-                p.Name != null && p.Name.Contains(term, StringComparison.CurrentCultureIgnoreCase) ||
-                (p.NameEn != null && p.NameEn.Contains(term, StringComparison.CurrentCultureIgnoreCase)) ||
-                (p.Description != null && p.Description.Contains(term, StringComparison.CurrentCultureIgnoreCase)) ||
-                (p.Sku != null && p.Sku.Contains(term, StringComparison.CurrentCultureIgnoreCase)));
+                (p.Name != null && p.Name.ToLower().Contains(term)) ||
+                (p.NameEn != null && p.NameEn.ToLower().Contains(term)) ||
+                (p.Description != null && p.Description.ToLower().Contains(term)) ||
+                (p.Sku != null && p.Sku.ToLower().Contains(term)));
         }
+
         if (categoryId.HasValue)
             query = query.Where(p => p.CategoryId == categoryId.Value);
         
@@ -81,6 +83,7 @@ public class ProductRepository(CatalogDbContext context) : IProductRepository
             .AsNoTracking()
             .Include(p => p.Category)
             .Include(p => p.Brand)
+            .Include(p => p.Images)
             .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
     }
 
@@ -103,5 +106,62 @@ public class ProductRepository(CatalogDbContext context) : IProductRepository
     public async Task SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         await context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<List<Product>> GetRelatedAsync(int productId, int count = 6, CancellationToken cancellationToken = default)
+    {
+        var targetProduct = await context.Products
+            .AsNoTracking()
+            .Select(p => new { p.Id, p.CategoryId })
+            .FirstOrDefaultAsync(p => p.Id == productId, cancellationToken);
+        
+        if (targetProduct is null)
+            return [];
+
+        return await context.Products
+            .AsNoTracking()
+            .Include(p => p.Category)
+            .Include(p => p.Brand)
+            .Include(p => p.Images)
+            .Where(p => p.Id != productId && p.CategoryId == targetProduct.CategoryId)
+            .OrderByDescending(p => p.SalesCount)
+            .ThenByDescending(p => p.AverageRating)
+            .Take(count)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<List<Product>> SearchSuggestionsAsync(string query, int count = 5, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+            return [];
+
+        var term = query.Trim().ToLower();
+
+        return await context.Products
+            .AsNoTracking()
+            .Include(p => p.Category)
+            .Include(p => p.Brand)
+            .Where(p =>
+                (p.Name != null && p.Name.ToLower().Contains(term)) ||
+                (p.NameEn != null && p.NameEn.ToLower().Contains(term)))
+            .OrderByDescending(p => p.SalesCount)
+            .ThenByDescending(p => p.AverageRating)
+            .Take(count)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task AddImageAsync(ProductImage image, CancellationToken cancellationToken = default)
+    {
+        await context.ProductImages.AddAsync(image, cancellationToken);
+    }
+
+    public async Task<ProductImage?> GetImageByIdAsync(int imageId, CancellationToken cancellationToken = default)
+    {
+        return await context.ProductImages.FirstOrDefaultAsync(i => i.Id == imageId, cancellationToken);
+    }
+
+    public void RemoveImage(ProductImage image)
+    {
+        context.ProductImages.Remove(image);
     }
 }

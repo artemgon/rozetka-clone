@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using MediatR;
+﻿using MediatR;
 using RozetkaClone.Modules.Catalog.Application.DTOs;
 using RozetkaClone.Modules.Catalog.Application.Interfaces;
 
@@ -12,30 +9,34 @@ public class GetProductByIdHandler(IProductRepository productRepository) : IRequ
     public async Task<ProductDto?> Handle(GetProductByIdQuery request, CancellationToken cancellationToken)
     {
         var product = await productRepository.GetByIdAsync(request.Id, cancellationToken);
-        if (product == null)
-        {
+
+        if (product is null)
             return null;
-        }
+
         return new ProductDto(
             Id: product.Id,
             Name: product.Name ?? string.Empty,
-            NameEn: product.NameEn ?? string.Empty,
+            NameEn: product.NameEn,
             Description: product.Description,
             DescriptionEn: product.DescriptionEn,
             Sku: product.Sku ?? string.Empty,
             Price: product.Price,
             OldPrice: product.OldPrice,
             StockQuantity: product.StockQuantity,
-            SalesCount: product.SalesCount,
-            IsFeatured: product.IsFeatured,
+            Status: product.Status.ToString(),
             AverageRating: product.AverageRating,
             ReviewsCount: product.ReviewsCount,
-            Status: product.Status.ToString(),
+            SalesCount: product.SalesCount,
+            IsFeatured: product.IsFeatured,
             BrandId: product.BrandId,
             BrandName: product.Brand.Name,
             CategoryId: product.CategoryId,
             CategoryName: product.Category.Name,
             AttributesJson: product.AttributesJson,
-            CreatedAt: product.CreatedAt);
+            CreatedAt: product.CreatedAt,
+            Images: [.. product.Images
+                .OrderByDescending(i => i.IsMain)
+                .ThenBy(i => i.DisplayOrder)
+                .Select(i => new ProductImageDto(i.Id, i.ImageUrl, i.IsMain, i.DisplayOrder))]);
     }
 }

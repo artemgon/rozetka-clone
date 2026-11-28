@@ -24,4 +24,9 @@ public interface IProductRepository
     Task AddAsync(Product product, CancellationToken cancellationToken = default);
     void Remove(Product product);
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
+    Task<List<Product>> GetRelatedAsync(int productId, int count = 6, CancellationToken cancellationToken = default);
+    Task<List<Product>> SearchSuggestionsAsync(string query, int count = 5, CancellationToken cancellationToken = default);
+    Task AddImageAsync(ProductImage image, CancellationToken cancellationToken = default);
+    Task<ProductImage?> GetImageByIdAsync(int imageId, CancellationToken cancellationToken = default);
+    void RemoveImage(ProductImage image);
 }

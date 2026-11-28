@@ -7,7 +7,7 @@ namespace RozetkaClone.Modules.Catalog.Application.DTOs;
 public record ProductDto(
     int Id,
     string Name,
-    string NameEn,
+    string? NameEn,
     string? Description,
     string? DescriptionEn,
     string Sku,
@@ -24,5 +24,6 @@ public record ProductDto(
     int CategoryId,
     string CategoryName,
     string? AttributesJson,
-    DateTime CreatedAt
+    DateTime CreatedAt,
+    List<ProductImageDto> Images
 );
