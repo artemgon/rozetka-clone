@@ -17,6 +17,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Modules\Catalog\RozetkaClone.Modules.Catalog.Application\RozetkaClone.Modules.Catalog.Application.csproj" />
     <ProjectReference Include="..\..\Modules\Catalog\RozetkaClone.Modules.Catalog.Infrastructure\RozetkaClone.Modules.Catalog.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Identity\RozetkaClone.Modules.Identity.Application\RozetkaClone.Modules.Identity.Application.csproj" />
+    <ProjectReference Include="..\..\Modules\Identity\RozetkaClone.Modules.Identity.Infrastructure\RozetkaClone.Modules.Identity.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
