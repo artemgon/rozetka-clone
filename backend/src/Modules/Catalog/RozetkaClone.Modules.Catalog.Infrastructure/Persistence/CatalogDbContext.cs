@@ -6,14 +6,12 @@ using RozetkaClone.Modules.Catalog.Domain.Entities;
 
 namespace RozetkaClone.Modules.Catalog.Infrastructure.Persistence;
 
-public class CatalogDbContext : DbContext
+public class CatalogDbContext(DbContextOptions<CatalogDbContext> options) : DbContext(options)
 {
-    public CatalogDbContext(DbContextOptions<CatalogDbContext> options) : base(options)
-    {
-    }
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<ProductImage> ProductImages => Set<ProductImage>();
+    public DbSet<Brand> Brands => Set<Brand>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -21,17 +19,6 @@ public class CatalogDbContext : DbContext
 
         // Tables and schemas setup
         modelBuilder.HasDefaultSchema("catalog");
-
-        // Category configuration
-        modelBuilder.Entity<Category>(entity =>
-        {
-            entity.HasKey(c => c.Id);
-            entity.Property(c => c.Name).IsRequired().HasMaxLength(150);
-            entity.HasOne(c => c.ParentCategory)
-                .WithMany(c => c.SubCategories)
-                .HasForeignKey(c => c.ParentCategoryId)
-                .OnDelete(DeleteBehavior.Restrict);
-        });
 
         // Product configuration
         modelBuilder.Entity<Product>(entity =>
