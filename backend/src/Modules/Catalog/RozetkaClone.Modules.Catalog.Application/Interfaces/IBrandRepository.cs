@@ -11,4 +11,6 @@ public interface IBrandRepository
     Task<Brand?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
     Task AddAsync(Brand brand, CancellationToken cancellationToken = default);
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
+    Task<Brand?> GetByIdForUpdateAsync(int id, CancellationToken cancellationToken = default);
+    void Remove(Brand brand);
 }

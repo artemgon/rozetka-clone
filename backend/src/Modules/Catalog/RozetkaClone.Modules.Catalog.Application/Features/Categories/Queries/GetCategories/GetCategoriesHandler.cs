@@ -8,31 +8,26 @@ using RozetkaClone.Modules.Catalog.Domain.Entities;
 
 namespace RozetkaClone.Modules.Catalog.Application.Features.Categories.Queries.GetCategories;
 
-public class GetCategoriesHandler : IRequestHandler<GetCategoriesQuery, List<CategoryDto>>
+public class GetCategoriesHandler(ICategoryRepository categoryRepository) : IRequestHandler<GetCategoriesQuery, List<CategoryDto>>
 {
-    private readonly ICategoryRepository _categoryRepository;
-    public GetCategoriesHandler(ICategoryRepository categoryRepository)
-    {
-        _categoryRepository = categoryRepository;
-    }
-
     public async Task<List<CategoryDto>> Handle(GetCategoriesQuery request, CancellationToken cancellationToken)
     {
-        var allCategories = await _categoryRepository.GetAllAsync(cancellationToken);
+        var allCategories = await categoryRepository.GetAllAsync(cancellationToken);
         return BuildTree(allCategories, null);
     }
 
     private static List<CategoryDto> BuildTree(List<Category> categories, int? parentId)
     {
-        return categories
+        return [.. categories
             .Where(c => c.ParentCategoryId == parentId)
             .Select(c => new CategoryDto(
-                c.Id,
-                c.Name,
-                c.ParentCategoryId,
-                c.ImageUrl,
+                Id: c.Id,
+                Name: c.Name,
+                NameEn: c.NameEn,
+                ParentCategoryId: c.ParentCategoryId,
+                ImageUrl: c.ImageUrl,
+                Children:
                 BuildTree(categories, c.Id)
-            ))
-            .ToList();
+            ))];
     }
 }

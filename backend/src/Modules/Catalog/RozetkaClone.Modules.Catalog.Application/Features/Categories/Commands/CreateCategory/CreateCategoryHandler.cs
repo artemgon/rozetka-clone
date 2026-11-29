@@ -7,24 +7,20 @@ using RozetkaClone.Modules.Catalog.Domain.Entities;
 
 namespace RozetkaClone.Modules.Catalog.Application.Features.Categories.Commands.CreateCategory;
 
-public class CreateCategoryHandler : IRequestHandler<CreateCategoryCommand, int>
+public class CreateCategoryHandler(ICategoryRepository categoryRepository) : IRequestHandler<CreateCategoryCommand, int>
 {
-    private readonly ICategoryRepository _categoryRepository;
-    public CreateCategoryHandler(ICategoryRepository categoryRepository)
-    {
-        _categoryRepository = categoryRepository;
-    }
     public async Task<int> Handle(CreateCategoryCommand request, CancellationToken cancellationToken)
     {
         var category = new Category
         {
             Name = request.Name,
+            NameEn = request.NameEn,
             ParentCategoryId = request.ParentCategoryId,
             ImageUrl = request.ImageUrl
         };
 
-        await _categoryRepository.AddAsync(category, cancellationToken);
-        await _categoryRepository.SaveChangesAsync(cancellationToken);
+        await categoryRepository.AddAsync(category, cancellationToken);
+        await categoryRepository.SaveChangesAsync(cancellationToken);
 
         return category.Id;
     }

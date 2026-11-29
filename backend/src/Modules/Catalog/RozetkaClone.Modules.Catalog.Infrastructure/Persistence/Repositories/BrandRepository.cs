@@ -23,4 +23,14 @@ public class BrandRepository(CatalogDbContext context) : IBrandRepository
     {
         _ = await context.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task<Brand?> GetByIdForUpdateAsync(int id, CancellationToken cancellationToken = default)
+    {
+        return await context.Brands.FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
+    }
+
+    public void Remove(Brand brand)
+    {
+        context.Brands.Remove(brand);
+    }
 }
