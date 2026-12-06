@@ -1,8 +1,10 @@
 using RozetkaClone.Modules.Catalog.Application;
 using RozetkaClone.Modules.Catalog.Infrastructure;
-
 using Microsoft.EntityFrameworkCore;
 using RozetkaClone.Modules.Catalog.Infrastructure.Persistence;
+using RozetkaClone.Modules.Identity.Infrastructure;
+using RozetkaClone.Modules.Identity.Application;
+using RozetkaClone.Modules.Identity.Infrastructure.Seeder;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,8 +21,12 @@ builder.Services.AddDbContext<CatalogDbContext>(options =>
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddIdentityApplication();
+builder.Services.AddIdentityInfrastructure(builder.Configuration);
 
 var app = builder.Build();
+
+await IdentitySeeder.SeedAsync(app.Services);
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -30,6 +36,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
