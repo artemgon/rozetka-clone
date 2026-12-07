@@ -20,6 +20,26 @@ public interface IIdentityService
         CancellationToken cancellationToken = default
         );
 
+    Task<PagedUsersDto> GetUsersAsync(
+        bool? isStaff,
+        string? searchTerm,
+        string? role,
+        bool? isActive,
+        string? sortBy,
+        bool sortDescending,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default);
+
+    Task<(bool Succeeded, Guid UserId, string Email, string FirstName, string LastName, IReadOnlyCollection<string> Roles, IEnumerable<string> Errors)> FindOrCreateExternalUserAsync(
+        string provider,
+        string providerKey,
+        string email,
+        string firstName,
+        string lastName,
+        string? avatarUrl,
+        CancellationToken cancellationToken = default);
+
     Task<UserDto?> GetUserByIdAsync(Guid userId, CancellationToken cancellationToken = default);
     Task<IReadOnlyCollection<string>> GetUserRolesAsync(Guid userId, CancellationToken cancellationToken = default);
     Task<(bool Succeeded, IEnumerable<string> Errors)> AssignRoleAsync(Guid userId, string role, CancellationToken cancellationToken = default);
