@@ -8,6 +8,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using RozetkaClone.Modules.Identity.Application.Interfaces;
+using RozetkaClone.Modules.Identity.Infrastructure.Authentication;
 using RozetkaClone.Modules.Identity.Infrastructure.Identity;
 using RozetkaClone.Modules.Identity.Infrastructure.Persistence;
 using RozetkaClone.Modules.Identity.Infrastructure.Persistence.Repositories;
@@ -73,6 +74,8 @@ public static class DependencyInjection
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
+
+        services.AddHttpClient<IExternalAuthValidator, ExternalAuthValidator>();
 
         return services;
     }

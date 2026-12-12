@@ -49,4 +49,14 @@ public sealed class AuthController(ISender sender) : ControllerBase
         await sender.Send(command, cancellationToken);
         return NoContent();
     }
+
+    [HttpPost("external-login")]
+    [AllowAnonymous]
+    public async Task<ActionResult<AuthResponseDto>> ExternalLogin(
+        [FromBody] ExternalLoginCommand command,
+        CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(command, cancellationToken);
+        return Ok(result);
+    }   
 }

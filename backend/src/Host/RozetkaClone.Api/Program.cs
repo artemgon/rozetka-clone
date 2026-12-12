@@ -5,6 +5,7 @@ using RozetkaClone.Modules.Catalog.Infrastructure.Persistence;
 using RozetkaClone.Modules.Identity.Infrastructure;
 using RozetkaClone.Modules.Identity.Application;
 using RozetkaClone.Modules.Identity.Infrastructure.Seeder;
+using RozetkaClone.Api.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,6 +26,8 @@ builder.Services.AddIdentityApplication();
 builder.Services.AddIdentityInfrastructure(builder.Configuration);
 
 var app = builder.Build();
+
+app.UseMiddleware<ExceptionMiddleware>();
 
 await IdentitySeeder.SeedAsync(app.Services);
 

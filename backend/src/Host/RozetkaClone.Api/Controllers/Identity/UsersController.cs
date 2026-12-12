@@ -29,6 +29,15 @@ public sealed class UsersController(ISender sender) : ControllerBase
         return NoContent();
     }
 
+    [HttpPatch("me/avatar")]
+    public async Task<IActionResult> UpdateAvatar(
+        [FromBody] UpdateAvatarCommand command,
+        CancellationToken cancellationToken)
+    {
+        await sender.Send(command, cancellationToken);
+        return NoContent();
+    }
+
     [HttpPost("change-password")]
     public async Task<IActionResult> ChangePassword(
         [FromBody] ChangePasswordCommand command,
