@@ -1,0 +1,84 @@
+:root {
+  /* Основна палітра LUMO */
+  --color-primary-dark: #173F35;     /* Логотип, заголовки, темні фони */
+  --color-primary-green: #47714B;    /* Активні елементи */
+  --color-accent-lime: #D4EE8E;      /* Кнопки, акценти, промоблоки */
+  --color-accent-lime-hover: #c5e374;
+  --color-accent-green: #92BB52;     /* Додаткові акценти, декоративні елементи */
+
+  /* Нейтральні та допоміжні кольори */
+  --color-white: #FFFFFF;
+  --color-bg-page: #F7F8F4;          /* Background */
+  --color-bg-surface: #FFFFFF;
+  --color-border-bg: #EAF0DF;        /* Border and Background */
+  --color-text-primary: #202C29;     /* Text Primary */
+  --color-text-secondary: #7C8580;   /* Text Secondary */
+
+  /* Додаткова палітра категорій та банерів (Фон + Акцент) */
+  --cat-energy-bg: #DAF1ED;
+  --cat-energy-accent: #165955;
+
+  --cat-laptops-bg: #E9EEF3;
+  --cat-laptops-accent: #183E50;
+
+  --cat-smartphones-bg: #DFF0DF;
+  --cat-smartphones-accent: #285B48;
+
+  --cat-gaming-bg: #E8E4F1;
+  --cat-gaming-accent: #402453;
+
+  --cat-appliances-bg: #F2E9DF;
+  --cat-appliances-accent: #624734;
+
+  --cat-home-bg: #F9F1E5;
+  --cat-home-accent: #772C36;
+
+  --cat-sport-bg: #E6EBD0;
+  --cat-sport-accent: #505D21;
+
+  --cat-fashion-bg: #F5E9E7;
+  --cat-fashion-accent: #794457;
+
+  --cat-hero-bg: #EAF0DF;
+  --cat-hero-accent: #173F35;
+
+  --cat-sale-bg: #FFEDD5;
+  --cat-sale-accent: #963D13;
+
+  /* Системні статуси */
+  --color-error: #D9383A;
+  --color-success: #47714B;
+
+  /* Типографіка (Manrope) */
+  --font-sans: 'Manrope', system-ui, -apple-system, sans-serif;
+
+  --text-h2: 32px;
+  --text-h4: 22px;
+  --text-price-lg: 36px;
+  --text-price-old-lg: 18px;
+  --text-b2: 16px;
+  --text-b3: 14px;
+  --text-caption: 12px;
+
+  /* Модуль відступів — 8px */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 40px;
+  --space-6: 48px;
+  --space-8: 64px;
+
+  /* Радіуси та тіні */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 2px 8px rgba(32, 44, 41, 0.05);
+  --shadow-md: 0 8px 24px rgba(23, 63, 53, 0.12);
+
+  /* Layout */
+  --container-max: 1360px;
+  --header-height: 72px;
+}
