@@ -4,6 +4,11 @@
     <Project Path="src/Host/RozetkaClone.Api/RozetkaClone.Api.csproj" />
   </Folder>
   <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Cart/">
+    <Project Path="RozetkaClone.Modules.Cart.Application/RozetkaClone.Modules.Cart.Application.csproj" Id="3a90d611-f6f3-4091-b21a-89bd56a9a700" />
+    <Project Path="RozetkaClone.Modules.Cart.Domain/RozetkaClone.Modules.Cart.Domain.csproj" Id="b80bc134-a74e-4741-9e68-40b700d90188" />
+    <Project Path="RozetkaClone.Modules.Cart.Infrastructure/RozetkaClone.Modules.Cart.Infrastructure.csproj" Id="dde86777-ea8c-4a96-8e0c-9d2a9c85bf24" />
+  </Folder>
   <Folder Name="/src/Modules/Catalog/">
     <Project Path="src/Modules/Catalog/RozetkaClone.Modules.Catalog.Application/RozetkaClone.Modules.Catalog.Application.csproj" />
     <Project Path="src/Modules/Catalog/RozetkaClone.Modules.Catalog.Domain/RozetkaClone.Modules.Catalog.Domain.csproj" />
