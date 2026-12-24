@@ -7,6 +7,8 @@ using RozetkaClone.Modules.Identity.Application;
 using RozetkaClone.Modules.Identity.Infrastructure.Seeder;
 using RozetkaClone.Api.Middleware;
 using RozetkaClone.Modules.Cart.Infrastructure;
+using RozetkaClone.Modules.Favorites.Infrastructure;
+using RozetkaClone.Modules.Favorites.Application;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,6 +28,8 @@ builder.Services.AddOpenApi();
 builder.Services.AddIdentityApplication();
 builder.Services.AddIdentityInfrastructure(builder.Configuration);
 builder.Services.AddCartInfrastructure(builder.Configuration);
+builder.Services.AddFavoritesApplication();
+builder.Services.AddFavoritesInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
