@@ -24,4 +24,9 @@
     <Project Path="src/Modules/Identity/RozetkaClone.Modules.Identity.Domain/RozetkaClone.Modules.Identity.Domain.csproj" Id="12b562c4-19c8-47aa-8cae-444c8bbf5b8c" />
     <Project Path="src/Modules/Identity/RozetkaClone.Modules.Identity.Infrastructure/RozetkaClone.Modules.Identity.Infrastructure.csproj" Id="0fbf7b28-4da6-4f93-8825-82381b5308c6" />
   </Folder>
+  <Folder Name="/src/Modules/Orders/">
+    <Project Path="RozetkaClone.Modules.Orders.Application/RozetkaClone.Modules.Orders.Application.csproj" Id="58bb0f18-05f6-4a45-8907-3e054bc264c3" />
+    <Project Path="RozetkaClone.Modules.Orders.Domain/RozetkaClone.Modules.Orders.Domain.csproj" Id="251f5641-49d6-450a-b3b7-bb523b5b9237" />
+    <Project Path="RozetkaClone.Modules.Orders.Infrastructure/RozetkaClone.Modules.Orders.Infrastructure.csproj" Id="8d6690ce-43af-4964-9d9a-35d9a7529f17" />
+  </Folder>
 </Solution>
