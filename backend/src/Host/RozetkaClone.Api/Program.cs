@@ -11,6 +11,8 @@ using RozetkaClone.Modules.Favorites.Infrastructure;
 using RozetkaClone.Modules.Favorites.Application;
 using RozetkaClone.Modules.Orders.Infrastructure;
 using RozetkaClone.Modules.Orders.Application;
+using RozetkaClone.Modules.Payments.Infrastructure;
+using RozetkaClone.Modules.Payments.Application;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +36,8 @@ builder.Services.AddFavoritesApplication();
 builder.Services.AddFavoritesInfrastructure(builder.Configuration);
 builder.Services.AddOrdersApplication();
 builder.Services.AddOrdersInfrastructure(builder.Configuration);
+builder.Services.AddPaymentsApplication();
+builder.Services.AddPaymentsInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
