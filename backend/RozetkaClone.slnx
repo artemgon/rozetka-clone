@@ -34,4 +34,9 @@
     <Project Path="RozetkaClone.Modules.Payments.Domain/RozetkaClone.Modules.Payments.Domain.csproj" Id="341f5e5a-1f03-4143-bd68-4ab6b8ce0b65" />
     <Project Path="RozetkaClone.Modules.Payments.Infrastructure/RozetkaClone.Modules.Payments.Infrastructure.csproj" Id="4b9648bd-310d-49b2-b75d-91c6d4e223e4" />
   </Folder>
+  <Folder Name="/src/Modules/Reviews/">
+    <Project Path="RozetkaClone.Modules.Reviews.Application/RozetkaClone.Modules.Reviews.Application.csproj" Id="b48525e3-a00e-41b7-ae77-0eb1848b4c15" />
+    <Project Path="RozetkaClone.Modules.Reviews.Domain/RozetkaClone.Modules.Reviews.Domain.csproj" Id="14820e0e-a6e9-4d9b-92cf-a4def8e45c73" />
+    <Project Path="RozetkaClone.Modules.Reviews.Infrastructure/RozetkaClone.Modules.Reviews.Infrastructure.csproj" Id="f9763412-bb64-4d90-a92f-107ad6b61d5f" />
+  </Folder>
 </Solution>

@@ -13,6 +13,8 @@ using RozetkaClone.Modules.Orders.Infrastructure;
 using RozetkaClone.Modules.Orders.Application;
 using RozetkaClone.Modules.Payments.Infrastructure;
 using RozetkaClone.Modules.Payments.Application;
+using RozetkaClone.Modules.Reviews.Infrastructure;
+using RozetkaClone.Modules.Reviews.Application;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,6 +40,8 @@ builder.Services.AddOrdersApplication();
 builder.Services.AddOrdersInfrastructure(builder.Configuration);
 builder.Services.AddPaymentsApplication();
 builder.Services.AddPaymentsInfrastructure(builder.Configuration);
+builder.Services.AddReviewsApplication();
+builder.Services.AddReviewsInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
