@@ -25,6 +25,8 @@
     <ProjectReference Include="..\..\..\RozetkaClone.Modules.Delivery.Infrastructure\RozetkaClone.Modules.Delivery.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\RozetkaClone.Modules.Favorites.Application\RozetkaClone.Modules.Favorites.Application.csproj" />
     <ProjectReference Include="..\..\..\RozetkaClone.Modules.Favorites.Infrastructure\RozetkaClone.Modules.Favorites.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\RozetkaClone.Modules.Notifications.Application\RozetkaClone.Modules.Notifications.Application.csproj" />
+    <ProjectReference Include="..\..\..\RozetkaClone.Modules.Notifications.Infrastructure\RozetkaClone.Modules.Notifications.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\RozetkaClone.Modules.Orders.Application\RozetkaClone.Modules.Orders.Application.csproj" />
     <ProjectReference Include="..\..\..\RozetkaClone.Modules.Orders.Infrastructure\RozetkaClone.Modules.Orders.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\RozetkaClone.Modules.Payments.Application\RozetkaClone.Modules.Payments.Application.csproj" />

@@ -19,6 +19,8 @@ using RozetkaClone.Modules.Promotions.Infrastructure;
 using RozetkaClone.Modules.Promotions.Application;
 using RozetkaClone.Modules.Delivery.Infrastructure;
 using RozetkaClone.Modules.Delivery.Application;
+using RozetkaClone.Modules.Notifications.Infrastructure;
+using RozetkaClone.Modules.Notifications.Application;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -50,6 +52,8 @@ builder.Services.AddPromotionsApplication();
 builder.Services.AddPromotionsInfrastructure(builder.Configuration);
 builder.Services.AddDeliveryApplication();
 builder.Services.AddDeliveryInfrastructure(builder.Configuration);
+builder.Services.AddNotificationsApplication();
+builder.Services.AddNotificationsInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
