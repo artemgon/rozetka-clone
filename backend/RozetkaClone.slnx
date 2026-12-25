@@ -14,6 +14,11 @@
     <Project Path="src/Modules/Catalog/RozetkaClone.Modules.Catalog.Domain/RozetkaClone.Modules.Catalog.Domain.csproj" />
     <Project Path="src/Modules/Catalog/RozetkaClone.Modules.Catalog.Infrastructure/RozetkaClone.Modules.Catalog.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Delivery/">
+    <Project Path="RozetkaClone.Modules.Delivery.Application/RozetkaClone.Modules.Delivery.Application.csproj" Id="b8461604-b930-4fec-87ee-43790c991944" />
+    <Project Path="RozetkaClone.Modules.Delivery.Domain/RozetkaClone.Modules.Delivery.Domain.csproj" Id="a891dec3-ba06-45ab-b15f-1e6cc14c7e9e" />
+    <Project Path="RozetkaClone.Modules.Delivery.Infrastructure/RozetkaClone.Modules.Delivery.Infrastructure.csproj" Id="d4638a80-0810-4b43-b5ed-4a26d0dbd61c" />
+  </Folder>
   <Folder Name="/src/Modules/Favorites/">
     <Project Path="RozetkaClone.Modules.Favorites.Application/RozetkaClone.Modules.Favorites.Application.csproj" Id="aed8ddfa-e7a2-4a63-8ad5-5a4cbcd41214" />
     <Project Path="RozetkaClone.Modules.Favorites.Domain/RozetkaClone.Modules.Favorites.Domain.csproj" Id="986a7fdc-2072-402a-8f84-6257a67ae0e7" />

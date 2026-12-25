@@ -17,6 +17,8 @@ using RozetkaClone.Modules.Reviews.Infrastructure;
 using RozetkaClone.Modules.Reviews.Application;
 using RozetkaClone.Modules.Promotions.Infrastructure;
 using RozetkaClone.Modules.Promotions.Application;
+using RozetkaClone.Modules.Delivery.Infrastructure;
+using RozetkaClone.Modules.Delivery.Application;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -46,6 +48,8 @@ builder.Services.AddReviewsApplication();
 builder.Services.AddReviewsInfrastructure(builder.Configuration);
 builder.Services.AddPromotionsApplication();
 builder.Services.AddPromotionsInfrastructure(builder.Configuration);
+builder.Services.AddDeliveryApplication();
+builder.Services.AddDeliveryInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 

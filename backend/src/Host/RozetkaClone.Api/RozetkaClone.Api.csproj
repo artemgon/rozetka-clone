@@ -21,6 +21,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\RozetkaClone.Modules.Cart.Application\RozetkaClone.Modules.Cart.Application.csproj" />
     <ProjectReference Include="..\..\..\RozetkaClone.Modules.Cart.Infrastructure\RozetkaClone.Modules.Cart.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\RozetkaClone.Modules.Delivery.Application\RozetkaClone.Modules.Delivery.Application.csproj" />
+    <ProjectReference Include="..\..\..\RozetkaClone.Modules.Delivery.Infrastructure\RozetkaClone.Modules.Delivery.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\RozetkaClone.Modules.Favorites.Application\RozetkaClone.Modules.Favorites.Application.csproj" />
     <ProjectReference Include="..\..\..\RozetkaClone.Modules.Favorites.Infrastructure\RozetkaClone.Modules.Favorites.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\RozetkaClone.Modules.Orders.Application\RozetkaClone.Modules.Orders.Application.csproj" />
