@@ -55,7 +55,26 @@ builder.Services.AddDeliveryInfrastructure(builder.Configuration);
 builder.Services.AddNotificationsApplication();
 builder.Services.AddNotificationsInfrastructure(builder.Configuration);
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("FrontendPolicy", policy =>
+    {
+        policy.WithOrigins("http://localhost:5173")
+              .AllowAnyHeader()
+              .AllowAnyMethod()
+              .AllowCredentials();
+    });
+});
+
 var app = builder.Build();
+
+app.UseStaticFiles();
+
+using (var scope = app.Services.CreateScope())
+{
+    var catalogDb = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+    await CatalogSeeder.SeedAsync(catalogDb);
+}
 
 app.UseMiddleware<ExceptionMiddleware>();
 
@@ -68,6 +87,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors("FrontendPolicy");
 
 app.UseAuthentication();
 app.UseAuthorization();

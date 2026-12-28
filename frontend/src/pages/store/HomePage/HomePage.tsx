@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Truck,
@@ -12,66 +13,80 @@ import {
   ProductCard,
   type ProductCardItem,
 } from '@/features/catalog/ui/ProductCard/ProductCard';
+import {
+  fetchProducts,
+  mapProductToCard,
+} from '@/features/catalog/api/catalogApi';
 import styles from './HomePage.module.css';
 
-const MOCK_POPULAR: ProductCardItem[] = [
-  {
-    id: 'p1',
-    name: 'Apple iPhone 15 128 GB Black',
-    price: 29999,
-    rating: 4.8,
-    reviewsCount: 124,
-    imageUrl: '/images/products/iphone-15-black.png',
-    inStock: true,
-    badge: 'Топ продажів',
-    badgeVariant: 'hit',
-  },
-  {
-    id: 'p2',
-    name: 'Apple iPhone 15 128 GB Black',
-    price: 29999,
-    oldPrice: 34999,
-    rating: 4.8,
-    reviewsCount: 124,
-    imageUrl: '/images/products/iphone-15-black.png',
-    inStock: true,
-    badge: 'Топ продажів',
-    badgeVariant: 'hit',
-  },
-  {
-    id: 'p3',
-    name: 'Apple iPhone 15 128 GB Black',
-    price: 29999,
-    rating: 4.8,
-    reviewsCount: 124,
-    imageUrl: '/images/products/iphone-15-black.png',
-    inStock: true,
-    badge: 'Новинка',
-    badgeVariant: 'new',
-  },
-  {
-    id: 'p4',
-    name: 'Apple iPhone 15 128 GB Black',
-    price: 29999,
-    oldPrice: 34999,
-    rating: 4.8,
-    reviewsCount: 124,
-    imageUrl: '/images/products/iphone-15-black.png',
-    inStock: true,
-    badge: '-14%',
-    badgeVariant: 'sale',
-  },
-];
-
-const MOCK_DEALS: ProductCardItem[] = [
-  { ...MOCK_POPULAR[3], id: 'd1' },
-  { ...MOCK_POPULAR[3], id: 'd2' },
-  { ...MOCK_POPULAR[1], id: 'd3' },
-  { ...MOCK_POPULAR[3], id: 'd4' },
-];
-
 export function HomePage() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const [products, setProducts] = useState<ProductCardItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let isCancelled = false;
+
+    fetchProducts({ pageNumber: 1, pageSize: 8 })
+      .then((res) => {
+        if (isCancelled) return;
+        setError(null);
+        setProducts(res.items.map((item) => mapProductToCard(item, language)));
+      })
+      .catch((err) => {
+        if (isCancelled) return;
+        console.error('Помилка завантаження товарів:', err);
+        setError(
+          language === 'ua'
+            ? 'Не вдалося завантажити товари з сервера.'
+            : 'Failed to load products from the server.'
+        );
+      })
+      .finally(() => {
+        if (!isCancelled) setIsLoading(false);
+      });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [language]);
+
+  const popularProducts = products.slice(0, 4);
+  const recommendedProducts = products.slice(0, 4);
+  const dealProducts = products
+    .filter((p) => p.oldPrice && p.oldPrice > p.price)
+    .slice(0, 4);
+
+  const renderProductsGrid = (items: ProductCardItem[], keyPrefix: string) => {
+    if (isLoading) {
+      return (
+        <p className={styles.sectionSubtitle}>
+          {language === 'ua' ? 'Завантаження товарів...' : 'Loading products...'}
+        </p>
+      );
+    }
+
+    if (error) {
+      return <p className={styles.sectionSubtitle}>{error}</p>;
+    }
+
+    if (items.length === 0) {
+      return (
+        <p className={styles.sectionSubtitle}>
+          {language === 'ua' ? 'Товари поки відсутні.' : 'No products found.'}
+        </p>
+      );
+    }
+
+    return (
+      <div className={styles.productsGrid}>
+        {items.map((product) => (
+          <ProductCard key={`${keyPrefix}-${product.id}`} product={product} />
+        ))}
+      </div>
+    );
+  };
 
   return (
     <div className={`container ${styles.page}`}>
@@ -131,11 +146,7 @@ export function HomePage() {
           </Link>
         </div>
 
-        <div className={styles.productsGrid}>
-          {MOCK_POPULAR.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        {renderProductsGrid(popularProducts, 'pop')}
       </section>
 
       {/* 4. Два промо-банери */}
@@ -190,11 +201,7 @@ export function HomePage() {
           </Link>
         </div>
 
-        <div className={styles.productsGrid}>
-          {MOCK_POPULAR.map((product) => (
-            <ProductCard key={`rec-${product.id}`} product={product} />
-          ))}
-        </div>
+        {renderProductsGrid(recommendedProducts, 'rec')}
       </section>
 
       {/* 6. Вигідні пропозиції */}
@@ -210,11 +217,7 @@ export function HomePage() {
           </Link>
         </div>
 
-        <div className={styles.productsGrid}>
-          {MOCK_DEALS.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        {renderProductsGrid(dealProducts, 'deal')}
       </section>
 
       {/* 7. ПРО LUMO */}
