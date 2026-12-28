@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Heart, ShoppingCart, ArrowRight } from 'lucide-react';
 import { StarRating } from '@/shared/ui/StarRating/StarRating';
 import { useTranslation } from '@/shared/i18n/useTranslation';
@@ -57,9 +58,9 @@ export function ProductCard({
         </button>
       </div>
 
-      <div className={styles.imageWrap}>
+      <Link to={`/product/${product.id}`} className={styles.imageWrap}>
         <img src={product.imageUrl} alt={product.name} className={styles.image} />
-      </div>
+      </Link>
 
       <div className={styles.ratingRow}>
         <StarRating rating={product.rating} size={15} />
@@ -68,7 +69,12 @@ export function ProductCard({
         </span>
       </div>
 
-      <h3 className={styles.title}>{product.name}</h3>
+      <Link
+        to={`/product/${product.id}`}
+        style={{ textDecoration: 'none', color: 'inherit' }}
+      >
+        <h3 className={styles.title}>{product.name}</h3>
+      </Link>
 
       <p
         className={`${styles.stock} ${
