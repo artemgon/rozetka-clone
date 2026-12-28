@@ -1,0 +1,904 @@
+.page {
+  background: var(--color-white, #ffffff);
+  padding-top: 24px;
+  padding-bottom: 64px;
+}
+
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--color-text-secondary, #7c8580);
+  margin-bottom: 16px;
+}
+
+.breadcrumbLink {
+  color: var(--color-primary-green, #47714b);
+  text-decoration: none;
+}
+
+.breadcrumbLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.breadcrumbCurrent {
+  color: var(--color-text-primary, #202c29);
+}
+
+.title {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-primary-dark, #173f35);
+  margin: 0 0 20px;
+}
+
+/* Таби */
+.tabs {
+  display: flex;
+  gap: 28px;
+  border-bottom: 1px solid var(--color-border-bg, #eaf0df);
+  margin-bottom: 28px;
+}
+
+.tabBtn {
+  background: none;
+  border: none;
+  padding: 0 0 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-text-secondary, #7c8580);
+  cursor: pointer;
+  position: relative;
+  transition: color 0.15s;
+}
+
+.tabBtn:hover {
+  color: var(--color-primary-dark, #173f35);
+}
+
+.tabBtnActive {
+  color: var(--color-primary-dark, #173f35);
+  font-weight: 600;
+}
+
+.tabBtnActive::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--color-primary-dark, #173f35);
+}
+
+/* Основна картка товару */
+.heroGrid {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 40px;
+  align-items: start;
+  margin-bottom: 56px;
+}
+
+.galleryCol {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.mainImageWrap {
+  background: var(--color-bg-page, #f7f8f4);
+  border-radius: 16px;
+  padding: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+  max-height: 520px;
+}
+
+.mainImage {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* Карусель мініатюр */
+.thumbsCarouselWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.carouselArrow {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border-bg, #eaf0df);
+  background: var(--color-white, #ffffff);
+  color: var(--color-primary-dark, #173f35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.carouselArrow:hover {
+  background: var(--color-bg-page, #f7f8f4);
+}
+
+.thumbnails {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  flex: 1;
+  padding: 2px 0;
+}
+
+.thumbnails::-webkit-scrollbar {
+  display: none;
+}
+
+.thumbBtn {
+  width: 78px;
+  height: 78px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  border: 1.5px solid var(--color-border-bg, #eaf0df);
+  background: var(--color-bg-page, #f7f8f4);
+  padding: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s;
+}
+
+.thumbBtnActive {
+  border-color: var(--color-primary-dark, #173f35);
+}
+
+.thumbImg {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* Права колонка */
+.infoCol {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.ratingWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ratingValue {
+  font-weight: 600;
+  color: var(--color-text-primary, #202c29);
+}
+
+.reviewsLink {
+  color: var(--color-primary-green, #47714b);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.reviewsLink:hover {
+  text-decoration: underline;
+}
+
+.sku {
+  color: var(--color-text-secondary, #7c8580);
+}
+
+.stock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-primary-green, #47714b);
+}
+
+.stockDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-primary-green, #47714b);
+}
+
+.stockOut {
+  color: #991b1b;
+}
+
+.stockOut .stockDot {
+  background: #991b1b;
+}
+
+.optionGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.optionLabel {
+  font-size: 14px;
+  color: var(--color-text-primary, #202c29);
+}
+
+.colorSwatches {
+  display: flex;
+  gap: 10px;
+}
+
+.colorSwatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  padding: 2px;
+  background: var(--color-white, #ffffff);
+  cursor: pointer;
+}
+
+.colorSwatchActive {
+  border-color: var(--color-primary-dark, #173f35);
+}
+
+.colorDot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.storageList {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.storageBtn {
+  padding: 8px 18px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background: var(--color-white, #ffffff);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-primary, #202c29);
+  cursor: pointer;
+}
+
+.storageBtnActive {
+  background: var(--color-primary-dark, #173f35);
+  border-color: var(--color-primary-dark, #173f35);
+  color: var(--color-white, #ffffff);
+}
+
+/* Ціна та кнопки */
+.priceBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.oldPrice {
+  font-size: 15px;
+  color: var(--color-text-secondary, #7c8580);
+  text-decoration: line-through;
+}
+
+.price {
+  font-size: 32px;
+  font-weight: 700;
+  color: #7c2d12;
+}
+
+.actionsRow {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.addToCartBtn {
+  flex: 1;
+  height: 48px;
+  border: none;
+  border-radius: 10px;
+  background: var(--color-accent-lime, #d4ee8e);
+  color: var(--color-primary-dark, #173f35);
+  font-size: 15px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.addToCartBtn:hover {
+  background: var(--color-accent-lime-hover, #c5e374);
+}
+
+.wishlistBtn {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  background: var(--color-white, #ffffff);
+  color: var(--color-primary-dark, #173f35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.installmentText {
+  font-size: 12px;
+  color: var(--color-text-secondary, #7c8580);
+}
+
+/* Доставка */
+.deliveryBox {
+  border-top: 1px solid var(--color-border-bg, #eaf0df);
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.deliveryHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: none;
+  border: none;
+  padding: 0;
+  width: 100%;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-primary, #202c29);
+}
+
+.deliveryCity {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cityName {
+  color: var(--color-primary-green, #47714b);
+  font-weight: 500;
+  margin-left: 4px;
+}
+
+.deliveryRow {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--color-text-primary, #202c29);
+  align-items: center;
+}
+
+.deliveryMethod {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.npIcon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.deliveryMeta {
+  color: var(--color-text-secondary, #7c8580);
+}
+
+.warrantyRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--color-text-primary, #202c29);
+  padding-top: 4px;
+}
+
+/* Секції */
+.section {
+  margin-bottom: 56px;
+  scroll-margin-top: 24px;
+}
+
+.sectionTitle {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-primary-dark, #173f35);
+  margin: 0 0 20px;
+}
+
+/* Характеристики */
+.specsTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.specsRow:nth-child(odd) {
+  background: var(--color-bg-page, #f7f8f4);
+}
+
+.specsRow:nth-child(even) {
+  background: var(--color-white, #ffffff);
+}
+
+.specName {
+  width: 45%;
+  padding: 14px 18px;
+  font-size: 14px;
+  color: var(--color-text-primary, #202c29);
+}
+
+.specValue {
+  padding: 14px 18px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-primary, #202c29);
+}
+
+.showMoreCenter {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.textActionBtn {
+  background: none;
+  border: none;
+  color: var(--color-primary-green, #47714b);
+  font-size: 14px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.textActionBtn:hover {
+  text-decoration: underline;
+}
+
+/* Опис */
+.descriptionText {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--color-text-primary, #202c29);
+  max-width: 960px;
+  margin: 0 0 24px;
+}
+
+.descImageWrap {
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--color-bg-page, #f7f8f4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-height: 460px;
+}
+
+.descImage {
+  width: 100%;
+  height: 100%;
+  max-height: 460px;
+  object-fit: cover;
+}
+
+/* Відгуки */
+.reviewsTopBar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.reviewsLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ratingSummary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bigRating {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--color-primary-dark, #173f35);
+}
+
+.reviewsCountDivider {
+  color: var(--color-text-secondary, #7c8580);
+  font-size: 14px;
+  padding-left: 12px;
+  border-left: 1px solid var(--color-border-bg, #eaf0df);
+}
+
+.reviewsRight {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.leaveReviewBtn {
+  min-width: 220px;
+  height: 42px;
+  padding: 0 24px;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-accent-lime, #d4ee8e);
+  color: var(--color-primary-dark, #173f35);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.leaveReviewBtn:hover {
+  background: var(--color-accent-lime-hover, #c5e374);
+}
+
+/* Сортування відгуків (за макетом) */
+.sortWrap {
+  position: relative;
+  min-width: 220px;
+}
+
+.sortTrigger {
+  width: 100%;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border-bg, #eaf0df);
+  background: var(--color-white, #ffffff);
+  color: var(--color-primary-dark, #173f35);
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.sortTrigger:hover {
+  background: var(--color-border-bg, #eaf0df);
+}
+
+.sortTriggerActive {
+  background: var(--color-accent-lime, #d4ee8e);
+  border-color: var(--color-accent-lime, #d4ee8e);
+}
+
+.sortDropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 100%;
+  background: var(--color-white, #ffffff);
+  border: 1px solid var(--color-border-bg, #eaf0df);
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(23, 63, 53, 0.12);
+  padding: 6px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sortOption {
+  width: 100%;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-primary, #202c29);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sortOption:hover {
+  background: var(--color-border-bg, #eaf0df);
+}
+
+.sortOptionActive {
+  background: var(--color-accent-lime, #d4ee8e);
+  font-weight: 500;
+  color: var(--color-primary-dark, #173f35);
+}
+
+/* Список відгуків */
+.reviewsList {
+  display: flex;
+  flex-direction: column;
+}
+
+.reviewItem {
+  display: flex;
+  gap: 14px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--color-border-bg, #eaf0df);
+}
+
+.reviewAvatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--color-border-bg, #eaf0df);
+}
+
+.reviewAvatarFallback {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--color-border-bg, #eaf0df);
+  color: var(--color-primary-dark, #173f35);
+  font-weight: 600;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.reviewBody {
+  flex: 1;
+}
+
+.reviewTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.reviewAuthor {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--color-text-primary, #202c29);
+}
+
+.reviewDate {
+  font-size: 12px;
+  color: var(--color-text-secondary, #7c8580);
+}
+
+.reviewStarsRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.reviewRatingNum {
+  font-size: 12px;
+  color: var(--color-text-secondary, #7c8580);
+}
+
+.reviewText {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-text-primary, #202c29);
+  margin: 0;
+}
+
+.showMoreReviewsBtn {
+  padding: 10px 28px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background: var(--color-white, #ffffff);
+  color: var(--color-text-primary, #202c29);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.showMoreReviewsBtn:hover {
+  background: var(--color-bg-page, #f7f8f4);
+}
+
+/* Порожні відгуки */
+.noReviewsBox {
+  background: var(--color-bg-page, #f7f8f4);
+  border-radius: 16px;
+  padding: 48px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Схожі товари */
+.relatedHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.relatedLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-primary-green, #47714b);
+  text-decoration: none;
+}
+
+.relatedGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+/* Модалки */
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(23, 63, 53, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.modalBox {
+  background: var(--color-white, #ffffff);
+  border-radius: 16px;
+  padding: 24px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+.modalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.modalHeader h3 {
+  margin: 0;
+  font-size: 20px;
+  color: var(--color-primary-dark, #173f35);
+}
+
+.cityList {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.cityBtn {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border-bg, #eaf0df);
+  background: var(--color-white, #ffffff);
+  text-align: left;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.cityBtnActive {
+  border-color: var(--color-primary-dark, #173f35);
+  background: var(--color-bg-page, #f7f8f4);
+  font-weight: 600;
+  color: var(--color-primary-dark, #173f35);
+}
+
+/* Форма відгуку */
+.reviewFormField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.reviewFormField label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary-dark, #173f35);
+}
+
+.reviewInput,
+.reviewTextarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border-bg, #eaf0df);
+  background: var(--color-bg-page, #f7f8f4);
+  font-size: 14px;
+  color: var(--color-text-primary, #202c29);
+}
+
+.reviewTextarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.modalFooterBtns {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.cancelBtn {
+  height: 42px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background: var(--color-white, #ffffff);
+  color: var(--color-text-primary, #202c29);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+@media (max-width: 960px) {
+  .heroGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .relatedGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .reviewsTopBar {
+    flex-direction: column;
+  }
+
+  .reviewsRight {
+    align-items: flex-start;
+    width: 100%;
+  }
+}

@@ -21,18 +21,51 @@ import styles from './HomePage.module.css';
 
 export function HomePage() {
   const { t, language } = useTranslation();
-  const [products, setProducts] = useState<ProductCardItem[]>([]);
+  const [popularProducts, setPopularProducts] = useState<ProductCardItem[]>([]);
+  const [recommendedProducts, setRecommendedProducts] = useState<ProductCardItem[]>([]);
+  const [dealProducts, setDealProducts] = useState<ProductCardItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let isCancelled = false;
 
-    fetchProducts({ pageNumber: 1, pageSize: 8 })
+    fetchProducts({ pageNumber: 1, pageSize: 50 })
       .then((res) => {
         if (isCancelled) return;
         setError(null);
-        setProducts(res.items.map((item) => mapProductToCard(item, language)));
+
+        // Залишаємо тільки 12 товарів для головної сторінки (відкидаємо 20 телефонів із папки /phones/)
+        const homeItems = res.items.filter(
+          (item) => !item.images?.[0]?.imageUrl?.includes('/uploads/products/phones/')
+        );  
+
+        // 4 популярні товари (без знижки та без isFeatured)
+        setPopularProducts(
+          homeItems
+            .filter(
+              (item) =>
+                !item.isFeatured && !(item.oldPrice && item.oldPrice > item.price)
+            )
+            .map((item) => mapProductToCard(item, language))
+            .slice(0, 4)
+        );
+
+        // 4 рекомендовані товари (isFeatured === true)
+        setRecommendedProducts(
+          homeItems
+            .filter((item) => item.isFeatured)
+            .map((item) => mapProductToCard(item, language))
+            .slice(0, 4)
+        );
+
+        // 4 вигідні пропозиції (зі знижкою)
+        setDealProducts(
+          homeItems
+            .filter((item) => item.oldPrice && item.oldPrice > item.price)
+            .map((item) => mapProductToCard(item, language))
+            .slice(0, 4)
+        );
       })
       .catch((err) => {
         if (isCancelled) return;
@@ -51,12 +84,6 @@ export function HomePage() {
       isCancelled = true;
     };
   }, [language]);
-
-  const popularProducts = products.slice(0, 4);
-  const recommendedProducts = products.slice(0, 4);
-  const dealProducts = products
-    .filter((p) => p.oldPrice && p.oldPrice > p.price)
-    .slice(0, 4);
 
   const renderProductsGrid = (items: ProductCardItem[], keyPrefix: string) => {
     if (isLoading) {
@@ -156,7 +183,7 @@ export function HomePage() {
             <span className={styles.promoLabel}>{t.home.promo1Label}</span>
             <h3 style={{ whiteSpace: 'pre-line' }}>{t.home.promo1Title}</h3>
             <p>{t.home.promo1Desc}</p>
-            <Link to="/catalog/smartphones" className={styles.promoBtn}>
+            <Link to="/catalog/3" className={styles.promoBtn}>
               <span>{t.home.promo1Btn}</span>
               <ArrowRight size={15} />
             </Link>
@@ -173,7 +200,7 @@ export function HomePage() {
             <span className={styles.promoLabel}>{t.home.promo2Label}</span>
             <h3 style={{ whiteSpace: 'pre-line' }}>{t.home.promo2Title}</h3>
             <p>{t.home.promo2Desc}</p>
-            <Link to="/catalog/computers" className={styles.promoBtn}>
+            <Link to="/catalog/2" className={styles.promoBtn}>
               <span>{t.home.promo2Btn}</span>
               <ArrowRight size={15} />
             </Link>
