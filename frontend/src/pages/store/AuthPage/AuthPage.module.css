@@ -1,0 +1,253 @@
+.overlay {
+  min-height: calc(100vh - 160px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 16px;
+}
+
+.modal {
+  width: 100%;
+  max-width: 480px;
+  background: var(--color-white, #ffffff);
+  border-radius: 20px;
+  padding: 28px 32px 32px;
+  box-shadow: 0 18px 48px rgba(23, 63, 53, 0.12);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-primary-dark, #133a30);
+}
+
+.subtitle {
+  margin: -16px 0 20px;
+  font-size: 14px;
+  color: #5b6963;
+}
+
+.closeBtn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  color: var(--color-primary-dark, #133a30);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.closeBtn:hover {
+  background: #f4f6f0;
+}
+
+.body {
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+.serverError {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fdecec;
+  color: #b42318;
+  font-size: 13px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #202c29;
+}
+
+.errorText {
+  font-size: 11px;
+  color: #d9534f;
+}
+
+.input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #8c9c89;
+  border-radius: 8px;
+  background: #f5f7f3;
+  font-size: 14px;
+  color: #202c29;
+  outline: none;
+}
+
+.input:focus {
+  border-color: var(--color-primary-dark, #133a30);
+}
+
+.inputError {
+  border-color: #d9534f;
+}
+
+.passwordWrap {
+  position: relative;
+}
+
+.passwordInput {
+  padding-right: 42px;
+}
+
+.eyeBtn {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #5b6963;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+.eyeBtn:hover {
+  color: var(--color-primary-dark, #133a30);
+}
+
+.rememberRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-top: -4px;
+}
+
+.checkboxLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #202c29;
+  cursor: pointer;
+}
+
+.checkboxLabel input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-primary-dark, #133a30);
+  cursor: pointer;
+}
+
+.forgotBtn {
+  border: none;
+  background: transparent;
+  color: var(--color-primary-dark, #133a30);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.forgotBtn:hover {
+  text-decoration: underline;
+}
+
+.submitBtn {
+  margin-top: 4px;
+  height: 44px;
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  background: var(--color-primary-dark, #133a30);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.submitBtn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.legal {
+  margin: 14px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: center;
+  color: #5b6963;
+}
+
+.legal span {
+  text-decoration: underline;
+}
+
+.orText {
+  margin: 18px 0;
+  text-align: center;
+  font-size: 13px;
+  color: #202c29;
+}
+
+.socials {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.socialBtn {
+  height: 46px;
+  width: 100%;
+  border: 1px solid #8c9c89;
+  border-radius: 8px;
+  background: #f5f7f3;
+  color: #202c29;
+  font-size: 15px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.socialBtn:hover {
+  background: #edf1e8;
+}
+
+.switchModeWrap {
+  margin-top: 18px;
+  text-align: center;
+}
+
+.switchModeBtn {
+  border: none;
+  background: transparent;
+  color: var(--color-primary-dark, #133a30);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}

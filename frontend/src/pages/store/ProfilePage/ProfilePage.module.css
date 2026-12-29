@@ -1,0 +1,637 @@
+.page {
+  padding: 24px 0 60px;
+}
+
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #7c8580;
+  margin-bottom: 12px;
+}
+
+.breadcrumbs a {
+  color: #369364;
+  text-decoration: none;
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--color-primary-dark, #133a30);
+}
+
+.pageSubtitle {
+  margin: 6px 0 0;
+  font-size: 15px;
+  color: #5b6963;
+}
+
+.grid {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.navCard,
+.helpCard,
+.card,
+.accordion {
+  background: var(--color-white, #ffffff);
+  border: 1px solid #e6ece1;
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.userHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #edf1e8;
+  margin-bottom: 12px;
+}
+
+.userIcon {
+  color: var(--color-primary-dark, #133a30);
+  flex-shrink: 0;
+}
+
+.userName {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-primary-dark, #133a30);
+}
+
+.userGreeting {
+  font-size: 12px;
+  color: #7c8580;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.navItem {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 11px 12px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: #202c29;
+  text-decoration: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.navItem:hover {
+  background: #f5f7f3;
+}
+
+.navItemActive {
+  background: #e9f1df;
+  color: var(--color-primary-dark, #133a30);
+  font-weight: 600;
+}
+
+.helpCard h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: var(--color-primary-dark, #133a30);
+}
+
+.helpCard p {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: #5b6963;
+  line-height: 1.4;
+}
+
+.helpPhone {
+  font-size: 16px;
+  font-weight: 600;
+  color: #202c29;
+  margin-bottom: 6px;
+}
+
+.helpHours {
+  font-size: 12px;
+  color: #7c8580;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cardTitle {
+  margin: 0 0 18px;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--color-primary-dark, #133a30);
+}
+
+.fullNameRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  max-width: 520px;
+}
+
+.avatarIcon {
+  color: var(--color-primary-dark, #133a30);
+  flex-shrink: 0;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: #202c29;
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.optional {
+  font-size: 11px;
+  color: #369364;
+}
+
+.input {
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #8c9c89;
+  border-radius: 8px;
+  background: #f5f7f3;
+  font-size: 14px;
+  color: #202c29;
+  outline: none;
+  width: 100%;
+}
+
+.sectionToggle,
+.accordionHead {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-primary-dark, #133a30);
+  cursor: pointer;
+}
+
+.accordionBody {
+  margin-top: 18px;
+}
+
+.extraSections {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.subToggle {
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin-bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-primary-dark, #133a30);
+  cursor: pointer;
+}
+
+.checkGrid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+
+.checkGrid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+
+.checkStack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  color: #202c29;
+  cursor: pointer;
+}
+
+.checkboxLabel input {
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  accent-color: var(--color-primary-dark, #133a30);
+  flex-shrink: 0;
+}
+
+.emptyOrders {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 28px 16px;
+}
+
+.emptyIcon {
+  color: #9aa7a1;
+  margin-bottom: 12px;
+}
+
+.emptyOrders h3 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  color: var(--color-primary-dark, #133a30);
+}
+
+.emptyOrders p {
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: #5b6963;
+}
+
+.limeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 36px;
+  border-radius: 10px;
+  background: var(--color-accent-lime, #d9f970);
+  color: var(--color-primary-dark, #133a30);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Доставка (Lumo + Нова пошта) */
+.cityBlock {
+  margin-bottom: 18px;
+}
+
+.deliverySubTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-primary-dark, #133a30);
+  margin-bottom: 12px;
+}
+
+.deliveryList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.deliveryRow {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.deliveryRow:hover {
+  background: #f8faf6;
+}
+
+.deliveryRowActive {
+  border-color: #8c9c89;
+  background: #f5f7f3;
+}
+
+.deliveryMain {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.customRadio {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary-dark, #133a30);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.lumoLogo {
+  height: 22px;
+  width: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.npLogo {
+  height: 26px;
+  width: 26px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.deliveryTitle {
+  font-size: 14px;
+  font-weight: 500;
+  color: #202c29;
+  flex: 1;
+}
+
+.deliveryPriceCol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+
+.freeText {
+  font-size: 13px;
+  font-weight: 600;
+  color: #369364;
+}
+
+.priceText {
+  font-size: 14px;
+  font-weight: 600;
+  color: #369364;
+}
+
+.smartNote {
+  font-size: 11px;
+  color: #5b6963;
+}
+
+.branchRow {
+  margin-top: 12px;
+  margin-left: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.branchSelect {
+  flex: 1;
+  max-width: 380px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid #d5ddd2;
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 13px;
+  color: #5b6963;
+  outline: none;
+}
+
+.mapBtn {
+  height: 36px;
+  padding: 0 18px;
+  border: 1px solid var(--color-primary-dark, #133a30);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--color-primary-dark, #133a30);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.toggleListBtn {
+  margin: 14px auto 12px;
+  border: none;
+  background: transparent;
+  color: #369364;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+}
+
+.otherRecipient {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 8px;
+  cursor: pointer;
+}
+
+.otherRecipient input {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  accent-color: var(--color-primary-dark, #133a30);
+}
+
+.otherTitle {
+  font-size: 14px;
+  font-weight: 500;
+  color: #202c29;
+}
+
+.otherSub {
+  font-size: 11px;
+  color: #7c8580;
+  margin-top: 2px;
+}
+
+/* Оплата — радіо зліва від картки */
+.paymentGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 28px;
+  align-items: start;
+}
+
+.paymentRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.paymentCard {
+  flex: 1;
+  padding: 12px 16px;
+  border: 1px solid #8c9c89;
+  border-radius: 10px;
+  background: #f5f7f3;
+}
+
+.paymentCardActive {
+  border-color: var(--color-primary-dark, #133a30);
+  background: #eef4e7;
+}
+
+.paymentTitle {
+  font-size: 14px;
+  font-weight: 500;
+  color: #202c29;
+}
+
+.paymentSub {
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #5b6963;
+}
+
+/* Улюблене */
+.wishlistGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wishlistCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  border: 1px solid #e6ece1;
+  border-radius: 12px;
+  background: #f5f7f3;
+}
+
+.wishlistInfo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+  color: inherit;
+  flex: 1;
+}
+
+.wishlistImg {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 4px;
+}
+
+.wishlistName {
+  font-size: 14px;
+  font-weight: 500;
+  color: #202c29;
+}
+
+.wishlistPrice {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-primary-dark, #133a30);
+  margin-top: 4px;
+}
+
+.removeWishBtn {
+  border: none;
+  background: transparent;
+  color: #d9534f;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.removeWishBtn:hover {
+  text-decoration: underline;
+}
+
+.notifGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.saveBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+
+.saveBtn {
+  height: 44px;
+  padding: 0 28px;
+  border: none;
+  border-radius: 10px;
+  background: var(--color-primary-dark, #133a30);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.confirmedText {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #369364;
+}
+
+@media (max-width: 960px) {
+  .grid,
+  .formGrid,
+  .checkGrid3,
+  .paymentGrid,
+  .notifGrid {
+    grid-template-columns: 1fr;
+  }
+}

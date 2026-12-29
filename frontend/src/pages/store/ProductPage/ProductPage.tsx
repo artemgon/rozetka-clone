@@ -30,7 +30,9 @@ import {
   ProductCard,
   type ProductCardItem,
 } from '@/features/catalog/ui/ProductCard/ProductCard';
+import { useWishlist } from '@/features/wishlist/model/useWishlist';
 import styles from './ProductPage.module.css';
+import wishlistStyles from '@/features/wishlist/ui/WishlistButton.module.css';
 
 const COLORS = [
   { id: 'black', labelUa: 'чорний', labelEn: 'black', hex: '#111827' },
@@ -186,6 +188,7 @@ function getDescriptionImageUrl(product: ApiProduct, fallbackUrl: string): strin
 export function ProductPage() {
   const { productId } = useParams<{ productId: string }>();
   const { language } = useTranslation();
+  const { isInWishlist, toggleWishlist } = useWishlist();
   const thumbsRef = useRef<HTMLDivElement>(null);
 
   const [product, setProduct] = useState<ApiProduct | null>(null);
@@ -374,6 +377,8 @@ export function ProductPage() {
   const images = getGalleryImages(product);
   const mainImgFallback = images[0];
   const descImgUrl = getDescriptionImageUrl(product, mainImgFallback);
+
+  const isLiked = isInWishlist(String(product.id));
 
   const scrollThumbs = (direction: 'left' | 'right') => {
     const nextIndex =
@@ -620,8 +625,29 @@ export function ProductPage() {
               <ShoppingCart size={18} />
               <span>{language === 'ua' ? 'До кошика' : 'Add to cart'}</span>
             </button>
-            <button type="button" className={styles.wishlistBtn} aria-label="Wishlist">
-              <Heart size={20} />
+            <button
+              type="button"
+              className={`${styles.wishlistBtn} ${wishlistStyles.wishlistBtn} ${
+                isLiked ? wishlistStyles.wishlistActive : ''
+              }`}
+              aria-label="Wishlist"
+              aria-pressed={isLiked}
+              onClick={() =>
+                toggleWishlist({
+                  id: String(product.id),
+                  name: product.name,
+                  nameEn: product.nameEn ?? undefined,
+                  price: product.price,
+                  imageUrl: images[0],
+                })
+              }
+            >
+              <Heart
+                size={20}
+                className={wishlistStyles.heartIcon}
+                fill={isLiked ? '#ef4444' : 'none'}
+                stroke={isLiked ? '#ef4444' : 'currentColor'}
+              />
             </button>
           </div>
 
