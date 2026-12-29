@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowDown,
+  ArrowLeft,
   ArrowRight,
+  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -10,8 +12,10 @@ import {
   Heart,
   MapPin,
   MessageSquare,
+  Plus,
   ShieldCheck,
   ShoppingCart,
+  Star,
   X,
 } from 'lucide-react';
 import { useTranslation } from '@/shared/i18n/useTranslation';
@@ -37,15 +41,12 @@ const COLORS = [
 ];
 
 const STORAGE_OPTIONS = ['128 GB', '256 GB', '512 GB'];
-const CITIES = ['Вінниця', 'Київ', 'Львів', 'Одеса', 'Дніпро', 'Харків'];
+const CITIES = ['Вінниця', 'Київ', 'Одеса', 'Харків', 'Львів'];
 
-const REVIEW_AVATARS = [
-  '/images/avatars/avatar-1.jpg',
-  '/images/avatars/avatar-2.jpg',
-  '/images/avatars/avatar-3.jpg',
-  '/images/avatars/avatar-4.jpg',
-  '/images/avatars/avatar-5.jpg',
-];
+const REVIEW_AVATARS = Array.from(
+  { length: 14 },
+  (_, i) => `/images/avatars/avatar-${i + 1}.jpg`
+);
 
 type SortOption = 'newest' | 'highest' | 'lowest';
 
@@ -111,7 +112,7 @@ const ALL_REVIEWS: ReviewItem[] = [
     rating: 2,
     date: '5 листопада 2026',
     timestamp: 1793836800000,
-    avatar: REVIEW_AVATARS[1],
+    avatar: REVIEW_AVATARS[5],
     text: 'Комплектація бідна — у коробці немає блоку живлення, довелося докуповувати окремо.',
   },
   {
@@ -120,7 +121,7 @@ const ALL_REVIEWS: ReviewItem[] = [
     rating: 5,
     date: '2 листопада 2026',
     timestamp: 1793577600000,
-    avatar: REVIEW_AVATARS[0],
+    avatar: REVIEW_AVATARS[6],
     text: 'Дуже приємний дисплей і звук. Користуюся вже два тижні — жодних нарікань.',
   },
   {
@@ -129,7 +130,7 @@ const ALL_REVIEWS: ReviewItem[] = [
     rating: 1,
     date: '28 жовтня 2026',
     timestamp: 1793145600000,
-    avatar: REVIEW_AVATARS[4],
+    avatar: REVIEW_AVATARS[7],
     text: 'Доставка затрималася на два дні, а на коробці була невелика вмʼятина. Сам телефон поки працює нормально.',
   },
 ];
@@ -155,7 +156,6 @@ function AvatarImage({ src, name }: { src: string; name: string }) {
   );
 }
 
-// Для різних товарів формуємо різну кількість фото (від 3 до 8)
 function getGalleryImages(product: ApiProduct): string[] {
   const baseUrls =
     product.images?.length > 0
@@ -165,7 +165,7 @@ function getGalleryImages(product: ApiProduct): string[] {
   const seed = String(product.id)
     .split('')
     .reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-  const targetCount = 3 + (seed % 6); // від 3 до 8
+  const targetCount = 3 + (seed % 6);
 
   const result: string[] = [];
   for (let i = 0; i < targetCount; i++) {
@@ -174,7 +174,6 @@ function getGalleryImages(product: ApiProduct): string[] {
   return result;
 }
 
-// Для телефонів шукаємо файл з суфіксом -desc у тій самій папці
 function getDescriptionImageUrl(product: ApiProduct, fallbackUrl: string): string {
   const rawUrl = product.images?.[0]?.imageUrl ?? '';
   if (!rawUrl.includes('/phones/')) {
@@ -196,7 +195,9 @@ export function ProductPage() {
   const [activeTab, setActiveTab] = useState<'about' | 'specs' | 'desc' | 'reviews'>('about');
   const [selectedColor, setSelectedColor] = useState(COLORS[0]);
   const [selectedStorage, setSelectedStorage] = useState(STORAGE_OPTIONS[0]);
-  const [activeImage, setActiveImage] = useState<string>('');
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [isGalleryModalOpen, setIsGalleryModalOpen] = useState(false);
+
   const [selectedCity, setSelectedCity] = useState('Вінниця');
   const [isCityModalOpen, setIsCityModalOpen] = useState(false);
 
@@ -204,7 +205,23 @@ export function ProductPage() {
   const [sortBy, setSortBy] = useState<SortOption>('newest');
   const [isSortOpen, setIsSortOpen] = useState(false);
   const [visibleReviewsCount, setVisibleReviewsCount] = useState(5);
+
+  // Стани форми додавання відгуку
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  const [isReviewSubmitted, setIsReviewSubmitted] = useState(false);
+  const [reviewRating, setReviewRating] = useState(0);
+  const [hoveredRating, setHoveredRating] = useState(0);
+  const [reviewName, setReviewName] = useState('');
+  const [reviewText, setReviewText] = useState('');
+  const [reviewPros, setReviewPros] = useState('');
+  const [reviewCons, setReviewCons] = useState('');
+  const [reviewFiles, setReviewFiles] = useState<File[]>([]);
+  const [reviewErrors, setReviewErrors] = useState<{
+    rating?: string;
+    name?: string;
+    text?: string;
+    files?: string;
+  }>({});
 
   useEffect(() => {
     let isCancelled = false;
@@ -216,8 +233,7 @@ export function ProductPage() {
         const found = res.items.find((p) => String(p.id) === productId) ?? null;
         setProduct(found);
 
-        const firstImg = found?.images?.[0]?.imageUrl ?? '';
-        setActiveImage(resolveImageUrl(firstImg));
+        setActiveImageIndex(0);
         setShowAllSpecs(false);
         setVisibleReviewsCount(5);
         setSortBy('newest');
@@ -246,12 +262,69 @@ export function ProductPage() {
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const scrollThumbs = (direction: 'left' | 'right') => {
-    if (!thumbsRef.current) return;
-    thumbsRef.current.scrollBy({
-      left: direction === 'left' ? -200 : 200,
-      behavior: 'smooth',
-    });
+  const openReviewModal = () => {
+    setIsReviewSubmitted(false);
+    setReviewErrors({});
+    setIsReviewModalOpen(true);
+  };
+
+  const closeReviewModal = () => {
+    setIsReviewModalOpen(false);
+    setIsReviewSubmitted(false);
+    setReviewRating(0);
+    setHoveredRating(0);
+    setReviewName('');
+    setReviewText('');
+    setReviewPros('');
+    setReviewCons('');
+    setReviewFiles([]);
+    setReviewErrors({});
+  };
+
+  const handleFilesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = Array.from(e.target.files ?? []);
+    if (selected.length === 0) return;
+
+    const allowedTypes = ['image/jpeg', 'image/png'];
+    const hasInvalid = selected.some((file) => !allowedTypes.includes(file.type));
+    if (hasInvalid) {
+      setReviewErrors((prev) => ({
+        ...prev,
+        files: 'Додайте фото у форматі JPG або PNG',
+      }));
+      e.target.value = '';
+      return;
+    }
+
+    if (reviewFiles.length + selected.length > 5) {
+      setReviewErrors((prev) => ({
+        ...prev,
+        files: 'Можна додати не більше 5 фото',
+      }));
+      e.target.value = '';
+      return;
+    }
+
+    setReviewFiles((prev) => [...prev, ...selected]);
+    setReviewErrors((prev) => ({ ...prev, files: undefined }));
+    e.target.value = '';
+  };
+
+  const handleSubmitReview = (e: React.FormEvent) => {
+    e.preventDefault();
+    const nextErrors: typeof reviewErrors = {};
+
+    if (reviewRating === 0) nextErrors.rating = 'Оберіть оцінку товару';
+    if (!reviewName.trim()) nextErrors.name = 'Вкажіть імʼя';
+    if (!reviewText.trim()) nextErrors.text = 'Напишіть, будь ласка, відгук';
+
+    if (Object.keys(nextErrors).length > 0) {
+      setReviewErrors(nextErrors);
+      return;
+    }
+
+    setReviewErrors({});
+    setIsReviewSubmitted(true);
   };
 
   const productReviews = useMemo(() => {
@@ -259,9 +332,11 @@ export function ProductPage() {
     const seed = String(product.id)
       .split('')
       .reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-    // Для деяких товарів більше відгуків (8), щоб показувати кнопку "Показати ще", для інших — 4
     const count = seed % 2 === 0 ? ALL_REVIEWS.length : 4;
-    const base = ALL_REVIEWS.slice(0, count);
+    const base = ALL_REVIEWS.slice(0, count).map((review, index) => ({
+      ...review,
+      avatar: REVIEW_AVATARS[(index * 3 + seed) % REVIEW_AVATARS.length],
+    }));
 
     if (sortBy === 'highest') return [...base].sort((a, b) => b.rating - a.rating);
     if (sortBy === 'lowest') return [...base].sort((a, b) => a.rating - b.rating);
@@ -300,6 +375,24 @@ export function ProductPage() {
   const mainImgFallback = images[0];
   const descImgUrl = getDescriptionImageUrl(product, mainImgFallback);
 
+  const scrollThumbs = (direction: 'left' | 'right') => {
+    const nextIndex =
+      direction === 'left'
+        ? Math.max(0, activeImageIndex - 1)
+        : Math.min(images.length - 1, activeImageIndex + 1);
+
+    setActiveImageIndex(nextIndex);
+
+    const container = thumbsRef.current;
+    if (!container) return;
+    const activeThumb = container.children[nextIndex] as HTMLElement | undefined;
+    activeThumb?.scrollIntoView({
+      behavior: 'smooth',
+      inline: 'nearest',
+      block: 'nearest',
+    });
+  };
+
   const isPhone = product.images?.[0]?.imageUrl?.includes('/phones/');
   const fullSpecs = isPhone
     ? [
@@ -332,9 +425,10 @@ export function ProductPage() {
     lowest: language === 'ua' ? 'З найнижчою оцінкою' : 'Lowest rated',
   };
 
+  const displayRating = hoveredRating || reviewRating;
+
   return (
     <div className={`container ${styles.page}`}>
-      {/* Хлібні крихти */}
       <nav className={styles.breadcrumbs} aria-label="Breadcrumb">
         <Link to="/" className={styles.breadcrumbLink}>
           {language === 'ua' ? 'Головна' : 'Home'}
@@ -349,7 +443,6 @@ export function ProductPage() {
 
       <h1 className={styles.title}>{title}</h1>
 
-      {/* Вкладки */}
       <div className={styles.tabs}>
         <button
           type="button"
@@ -384,9 +477,18 @@ export function ProductPage() {
       {/* Основний блок */}
       <section id="section-about" className={styles.heroGrid}>
         <div className={styles.galleryCol}>
-          <div className={styles.mainImageWrap}>
+          <div
+            className={styles.mainImageWrap}
+            onClick={() => setIsGalleryModalOpen(true)}
+            role="button"
+            tabIndex={0}
+            aria-label="Open gallery"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') setIsGalleryModalOpen(true);
+            }}
+          >
             <img
-              src={activeImage || images[0]}
+              src={images[activeImageIndex] || images[0]}
               alt={title}
               className={styles.mainImage}
               onError={(e) => {
@@ -396,12 +498,13 @@ export function ProductPage() {
           </div>
 
           <div className={styles.thumbsCarouselWrap}>
-            {images.length > 4 && (
+            {images.length >= 7 && (
               <button
                 type="button"
                 className={styles.carouselArrow}
                 onClick={() => scrollThumbs('left')}
                 aria-label="Scroll left"
+                disabled={activeImageIndex === 0}
               >
                 <ChevronLeft size={16} />
               </button>
@@ -412,22 +515,21 @@ export function ProductPage() {
                   key={`${src}-${idx}`}
                   type="button"
                   className={`${styles.thumbBtn} ${
-                    (activeImage || images[0]) === src && idx === 0
-                      ? styles.thumbBtnActive
-                      : ''
+                    activeImageIndex === idx ? styles.thumbBtnActive : ''
                   }`}
-                  onClick={() => setActiveImage(src)}
+                  onClick={() => setActiveImageIndex(idx)}
                 >
                   <img src={src} alt={`${title} ${idx + 1}`} className={styles.thumbImg} />
                 </button>
               ))}
             </div>
-            {images.length > 4 && (
+            {images.length >= 7 && (
               <button
                 type="button"
                 className={styles.carouselArrow}
                 onClick={() => scrollThumbs('right')}
                 aria-label="Scroll right"
+                disabled={activeImageIndex === images.length - 1}
               >
                 <ChevronRight size={16} />
               </button>
@@ -678,7 +780,7 @@ export function ProductPage() {
             <button
               type="button"
               className={styles.leaveReviewBtn}
-              onClick={() => setIsReviewModalOpen(true)}
+              onClick={openReviewModal}
             >
               {language === 'ua' ? 'Залишити відгук' : 'Write a review'}
             </button>
@@ -729,7 +831,7 @@ export function ProductPage() {
             <button
               type="button"
               className={styles.leaveReviewBtn}
-              onClick={() => setIsReviewModalOpen(true)}
+              onClick={openReviewModal}
             >
               {language === 'ua' ? 'Залишити перший відгук' : 'Leave the first review'}
             </button>
@@ -790,7 +892,83 @@ export function ProductPage() {
         </div>
       </section>
 
-      {/* Модальне вікно вибору міста */}
+      {/* Оверлей галереї (Product gallery) */}
+      {isGalleryModalOpen && (
+        <div
+          className={styles.modalOverlay}
+          onClick={() => setIsGalleryModalOpen(false)}
+        >
+          <div
+            className={styles.galleryModalBox}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className={styles.galleryModalHeader}>
+              <h3 className={styles.galleryModalTitle}>{title}</h3>
+              <button
+                type="button"
+                onClick={() => setIsGalleryModalOpen(false)}
+                style={{ background: 'none', border: 'none', cursor: 'pointer' }}
+                aria-label="Close gallery"
+              >
+                <X size={20} color="#173f35" />
+              </button>
+            </div>
+
+            <div className={styles.galleryModalBody}>
+              <button
+                type="button"
+                className={styles.galleryNavBtn}
+                onClick={() => setActiveImageIndex((prev) => Math.max(0, prev - 1))}
+                disabled={activeImageIndex === 0}
+                aria-label="Previous image"
+              >
+                <ArrowLeft size={18} />
+              </button>
+
+              <div className={styles.galleryModalImageWrap}>
+                <img
+                  src={images[activeImageIndex] || images[0]}
+                  alt={`${title} ${activeImageIndex + 1}`}
+                  className={styles.galleryModalImage}
+                />
+              </div>
+
+              <button
+                type="button"
+                className={styles.galleryNavBtn}
+                onClick={() =>
+                  setActiveImageIndex((prev) => Math.min(images.length - 1, prev + 1))
+                }
+                disabled={activeImageIndex === images.length - 1}
+                aria-label="Next image"
+              >
+                <ArrowRight size={18} />
+              </button>
+            </div>
+
+            <div className={styles.galleryModalThumbs}>
+              {images.map((src, idx) => (
+                <button
+                  key={`modal-${src}-${idx}`}
+                  type="button"
+                  className={`${styles.thumbBtn} ${
+                    activeImageIndex === idx ? styles.thumbBtnActive : ''
+                  }`}
+                  onClick={() => setActiveImageIndex(idx)}
+                >
+                  <img src={src} alt={`${title} ${idx + 1}`} className={styles.thumbImg} />
+                </button>
+              ))}
+            </div>
+
+            <p className={styles.galleryCounter}>
+              {activeImageIndex + 1}/{images.length}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Модальне вікно вибору міста (Overlay/delivery) */}
       {isCityModalOpen && (
         <div
           className={styles.modalOverlay}
@@ -798,31 +976,58 @@ export function ProductPage() {
         >
           <div className={styles.modalBox} onClick={(e) => e.stopPropagation()}>
             <div className={styles.modalHeader}>
-              <h3>{language === 'ua' ? 'Оберіть місто доставки' : 'Select delivery city'}</h3>
+              <h3>{language === 'ua' ? 'Виберіть своє місто' : 'Select your city'}</h3>
               <button
                 type="button"
                 onClick={() => setIsCityModalOpen(false)}
                 style={{ background: 'none', border: 'none', cursor: 'pointer' }}
               >
-                <X size={20} />
+                <X size={20} color="#173f35" />
               </button>
             </div>
-            <div className={styles.cityList}>
+
+            <p style={{ fontSize: 13, color: '#202c29', margin: '0 0 14px' }}>
+              {language === 'ua'
+                ? 'Вкажіть ваш населений пункт, щоб бачити актуальні ціни, наявність товарів та доступні способи доставки'
+                : 'Select your city to see current prices, availability and delivery options'}
+            </p>
+
+            <div className={styles.fieldGroup} style={{ marginBottom: 4 }}>
+              <label className={styles.fieldLabel}>
+                {language === 'ua' ? 'Населений пункт' : 'City'}
+              </label>
+              <input
+                type="text"
+                className={styles.inputControl}
+                value={selectedCity}
+                onChange={(e) => setSelectedCity(e.target.value)}
+              />
+            </div>
+
+            <div className={styles.cityChipsRow}>
               {CITIES.map((city) => (
                 <button
                   key={city}
                   type="button"
-                  className={`${styles.cityBtn} ${
-                    selectedCity === city ? styles.cityBtnActive : ''
+                  className={`${styles.cityChip} ${
+                    selectedCity === city ? styles.cityChipActive : ''
                   }`}
-                  onClick={() => {
-                    setSelectedCity(city);
-                    setIsCityModalOpen(false);
-                  }}
+                  onClick={() => setSelectedCity(city)}
                 >
                   {city}
                 </button>
               ))}
+            </div>
+
+            <div className={styles.closeCityFooter}>
+              <button
+                type="button"
+                className={styles.cancelBtn}
+                style={{ padding: '0 24px' }}
+                onClick={() => setIsCityModalOpen(false)}
+              >
+                {language === 'ua' ? 'Закрити' : 'Close'}
+              </button>
             </div>
           </div>
         </div>
@@ -830,60 +1035,237 @@ export function ProductPage() {
 
       {/* Модальне вікно "Залишити відгук" */}
       {isReviewModalOpen && (
-        <div
-          className={styles.modalOverlay}
-          onClick={() => setIsReviewModalOpen(false)}
-        >
-          <div className={styles.modalBox} onClick={(e) => e.stopPropagation()}>
-            <div className={styles.modalHeader}>
-              <h3>{language === 'ua' ? 'Залишити відгук' : 'Write a review'}</h3>
-              <button
-                type="button"
-                onClick={() => setIsReviewModalOpen(false)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer' }}
-              >
-                <X size={20} />
-              </button>
-            </div>
+        <div className={styles.modalOverlay} onClick={closeReviewModal}>
+          <div
+            className={styles.reviewModalBox}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {isReviewSubmitted ? (
+              <div className={styles.successState}>
+                <span className={styles.successIconCircle}>
+                  <Check size={28} strokeWidth={2.5} />
+                </span>
+                <h3 style={{ margin: '4px 0 0', fontSize: 22, color: '#173f35' }}>
+                  Дякуємо за відгук!
+                </h3>
+                <p style={{ margin: 0, fontSize: 14, color: '#7c8580', maxWidth: 320 }}>
+                  Ваш відгук надіслано на перевірку. Він зʼявиться на сторінці товару після
+                  модерації
+                </p>
+                <button
+                  type="button"
+                  className={styles.leaveReviewBtn}
+                  style={{ width: '100%', marginTop: 12 }}
+                  onClick={closeReviewModal}
+                >
+                  Готово
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmitReview} noValidate>
+                <div className={styles.modalHeader}>
+                  <h3>Залишити відгук</h3>
+                  <button
+                    type="button"
+                    onClick={closeReviewModal}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer' }}
+                  >
+                    <X size={20} color="#173f35" />
+                  </button>
+                </div>
 
-            <div className={styles.reviewFormField}>
-              <label>{language === 'ua' ? 'Ваше імʼя*' : 'Your name*'}</label>
-              <input
-                type="text"
-                className={styles.reviewInput}
-                placeholder={language === 'ua' ? 'Введіть імʼя' : 'Enter name'}
-              />
-            </div>
+                <div className={styles.reviewProductPreview}>
+                  <img
+                    src={images[0]}
+                    alt={title}
+                    className={styles.reviewProductThumb}
+                  />
+                  <span className={styles.reviewProductName}>{title}</span>
+                </div>
 
-            <div className={styles.reviewFormField}>
-              <label>{language === 'ua' ? 'Ваш відгук*' : 'Your review*'}</label>
-              <textarea
-                className={styles.reviewTextarea}
-                placeholder={
-                  language === 'ua'
-                    ? 'Поділіться враженням про товар'
-                    : 'Share your thoughts about the product'
-                }
-              />
-            </div>
+                {/* Ваша оцінка */}
+                <div className={styles.fieldGroup}>
+                  <div className={styles.ratingInputRow}>
+                    <div>
+                      <span className={styles.fieldLabel}>
+                        Ваша оцінка<span className={styles.requiredStar}>*</span>
+                      </span>
+                      <span className={styles.uploadHint}>Оцініть товар</span>
+                    </div>
+                    <div
+                      className={styles.interactiveStars}
+                      onMouseLeave={() => setHoveredRating(0)}
+                    >
+                      {[1, 2, 3, 4, 5].map((starValue) => {
+                        const isFilled = starValue <= displayRating;
+                        return (
+                          <button
+                            key={starValue}
+                            type="button"
+                            className={styles.starBtn}
+                            onMouseEnter={() => setHoveredRating(starValue)}
+                            onClick={() => {
+                              setReviewRating(starValue);
+                              setReviewErrors((prev) => ({ ...prev, rating: undefined }));
+                            }}
+                            aria-label={`Rate ${starValue}`}
+                          >
+                            <Star
+                              size={28}
+                              color="#e0a943"
+                              fill={isFilled ? '#e0a943' : 'none'}
+                              strokeWidth={1.6}
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  {reviewErrors.rating && (
+                    <p className={styles.fieldErrorText}>{reviewErrors.rating}</p>
+                  )}
+                </div>
 
-            <div className={styles.modalFooterBtns}>
-              <button
-                type="button"
-                className={styles.cancelBtn}
-                onClick={() => setIsReviewModalOpen(false)}
-              >
-                {language === 'ua' ? 'Скасувати' : 'Cancel'}
-              </button>
-              <button
-                type="button"
-                className={styles.leaveReviewBtn}
-                style={{ minWidth: 'auto', width: '100%' }}
-                onClick={() => setIsReviewModalOpen(false)}
-              >
-                {language === 'ua' ? 'Надіслати відгук' : 'Submit review'}
-              </button>
-            </div>
+                {/* Ваше ім'я */}
+                <div className={styles.fieldGroup}>
+                  <label className={styles.fieldLabel}>
+                    Ваше імʼя<span className={styles.requiredStar}>*</span>
+                  </label>
+                  <input
+                    type="text"
+                    className={`${styles.inputControl} ${
+                      reviewErrors.name ? styles.controlError : ''
+                    }`}
+                    placeholder="Введіть імʼя"
+                    value={reviewName}
+                    onChange={(e) => {
+                      setReviewName(e.target.value);
+                      if (e.target.value.trim()) {
+                        setReviewErrors((prev) => ({ ...prev, name: undefined }));
+                      }
+                    }}
+                  />
+                  {reviewErrors.name && (
+                    <p className={styles.fieldErrorText}>{reviewErrors.name}</p>
+                  )}
+                </div>
+
+                {/* Ваш відгук */}
+                <div className={styles.fieldGroup}>
+                  <label className={styles.fieldLabel}>
+                    Ваш відгук<span className={styles.requiredStar}>*</span>
+                  </label>
+                  <div className={styles.textareaWrap}>
+                    <textarea
+                      className={`${styles.textareaControl} ${
+                        reviewErrors.text ? styles.controlError : ''
+                      }`}
+                      placeholder="Поділіться враженням про товар"
+                      maxLength={2000}
+                      value={reviewText}
+                      onChange={(e) => {
+                        setReviewText(e.target.value);
+                        if (e.target.value.trim()) {
+                          setReviewErrors((prev) => ({ ...prev, text: undefined }));
+                        }
+                      }}
+                    />
+                    <span className={styles.charCounter}>{reviewText.length}/2000</span>
+                  </div>
+                  {reviewErrors.text && (
+                    <p className={styles.fieldErrorText}>{reviewErrors.text}</p>
+                  )}
+                </div>
+
+                {/* Переваги / Недоліки */}
+                <div className={styles.prosConsGrid}>
+                  <div className={styles.fieldGroup}>
+                    <label className={styles.fieldLabel}>Переваги</label>
+                    <input
+                      type="text"
+                      className={styles.inputControl}
+                      placeholder="Що вам сподобалось?"
+                      value={reviewPros}
+                      onChange={(e) => setReviewPros(e.target.value)}
+                    />
+                  </div>
+                  <div className={styles.fieldGroup}>
+                    <label className={styles.fieldLabel}>Недоліки</label>
+                    <input
+                      type="text"
+                      className={styles.inputControl}
+                      placeholder="Що можна покращити?"
+                      value={reviewCons}
+                      onChange={(e) => setReviewCons(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                {/* Додати фото */}
+                <div className={styles.fieldGroup}>
+                  <label className={styles.uploadBox}>
+                    <Plus size={18} />
+                    <div>
+                      <span style={{ fontSize: 13, fontWeight: 600 }}>Додати фото</span>
+                      <span className={styles.uploadHint}>До 5 фото, JPG або PNG</span>
+                    </div>
+                    <input
+                      type="file"
+                      accept=".jpg,.jpeg,.png"
+                      multiple
+                      hidden
+                      onChange={handleFilesChange}
+                    />
+                  </label>
+                  {reviewErrors.files && (
+                    <p className={styles.fieldErrorText}>{reviewErrors.files}</p>
+                  )}
+                  {reviewFiles.length > 0 && (
+                    <div className={styles.uploadedFilesList}>
+                      {reviewFiles.map((file, idx) => (
+                        <span key={`${file.name}-${idx}`} className={styles.uploadedFileChip}>
+                          <span>{file.name}</span>
+                          <button
+                            type="button"
+                            style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+                            onClick={() =>
+                              setReviewFiles((prev) => prev.filter((_, i) => i !== idx))
+                            }
+                          >
+                            <X size={12} />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <p style={{ fontSize: 12, color: '#7c8580', margin: '4px 0 0' }}>
+                  <span className={styles.requiredStar}>*</span> Обовʼязкові поля
+                </p>
+
+                <div className={styles.modalFooterBtns}>
+                  <button
+                    type="button"
+                    className={styles.cancelBtn}
+                    onClick={closeReviewModal}
+                  >
+                    Скасувати
+                  </button>
+                  <button
+                    type="submit"
+                    className={styles.leaveReviewBtn}
+                    style={{ minWidth: 'auto', width: '100%' }}
+                  >
+                    Надіслати відгук
+                  </button>
+                </div>
+
+                <p className={styles.reviewModerationNote}>
+                  Відгук зʼявиться після перевірки
+                </p>
+              </form>
+            )}
           </div>
         </div>
       )}

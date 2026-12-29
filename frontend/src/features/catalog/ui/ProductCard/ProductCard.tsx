@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Heart, ShoppingCart, ArrowRight } from 'lucide-react';
 import { StarRating } from '@/shared/ui/StarRating/StarRating';
 import { useTranslation } from '@/shared/i18n/useTranslation';
@@ -29,9 +30,34 @@ export function ProductCard({
   onToggleWishlist,
 }: ProductCardProps) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [isLiked, setIsLiked] = useState(false);
+
+  const handleCardClick = () => {
+    navigate(`/product/${product.id}`);
+  };
+
+  const handleWishlistClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    setIsLiked((prev) => !prev);
+    onToggleWishlist?.(product);
+  };
+
+  const handleAddToCartClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    onAddToCart?.(product);
+  };
 
   return (
-    <article className={styles.card}>
+    <article
+      className={styles.card}
+      onClick={handleCardClick}
+      role="link"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') handleCardClick();
+      }}
+    >
       <div className={styles.topRow}>
         {product.badge ? (
           <span
@@ -48,19 +74,25 @@ export function ProductCard({
         ) : (
           <span />
         )}
+
         <button
           type="button"
-          className={styles.wishlistBtn}
+          className={`${styles.wishlistBtn} ${isLiked ? styles.wishlistBtnActive : ''}`}
           aria-label={t.common.wishlist}
-          onClick={() => onToggleWishlist?.(product)}
+          aria-pressed={isLiked}
+          onClick={handleWishlistClick}
         >
-          <Heart size={18} strokeWidth={1.7} />
+          <Heart
+            size={18}
+            strokeWidth={1.7}
+            fill={isLiked ? 'currentColor' : 'none'}
+          />
         </button>
       </div>
 
-      <Link to={`/product/${product.id}`} className={styles.imageWrap}>
+      <div className={styles.imageWrap}>
         <img src={product.imageUrl} alt={product.name} className={styles.image} />
-      </Link>
+      </div>
 
       <div className={styles.ratingRow}>
         <StarRating rating={product.rating} size={15} />
@@ -69,12 +101,7 @@ export function ProductCard({
         </span>
       </div>
 
-      <Link
-        to={`/product/${product.id}`}
-        style={{ textDecoration: 'none', color: 'inherit' }}
-      >
-        <h3 className={styles.title}>{product.name}</h3>
-      </Link>
+      <h3 className={styles.title}>{product.name}</h3>
 
       <p
         className={`${styles.stock} ${
@@ -100,7 +127,7 @@ export function ProductCard({
       <button
         type="button"
         className={styles.cartBtn}
-        onClick={() => onAddToCart?.(product)}
+        onClick={handleAddToCartClick}
       >
         <ShoppingCart size={16} />
         <span>{t.common.addToCart}</span>

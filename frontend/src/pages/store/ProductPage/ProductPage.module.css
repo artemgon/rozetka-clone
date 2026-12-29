@@ -99,6 +99,7 @@
   justify-content: center;
   aspect-ratio: 1 / 1;
   max-height: 520px;
+  cursor: zoom-in;
 }
 
 .mainImage {
@@ -130,8 +131,13 @@
   transition: background 0.15s;
 }
 
-.carouselArrow:hover {
+.carouselArrow:hover:not(:disabled) {
   background: var(--color-bg-page, #f7f8f4);
+}
+
+.carouselArrow:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 .thumbnails {
@@ -507,20 +513,16 @@
 
 .descImageWrap {
   width: 100%;
-  border-radius: 16px;
-  overflow: hidden;
-  background: var(--color-bg-page, #f7f8f4);
   display: flex;
-  align-items: center;
   justify-content: center;
-  max-height: 460px;
+  margin-top: 24px;
 }
 
 .descImage {
-  width: 100%;
-  height: 100%;
-  max-height: 460px;
-  object-fit: cover;
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  display: block;
 }
 
 /* Відгуки */
@@ -582,7 +584,7 @@
   background: var(--color-accent-lime-hover, #c5e374);
 }
 
-/* Сортування відгуків (за макетом) */
+/* Сортування відгуків */
 .sortWrap {
   position: relative;
   min-width: 220px;
@@ -779,7 +781,7 @@
   gap: 16px;
 }
 
-/* Модалки */
+/* Загальні модалки */
 .modalOverlay {
   position: fixed;
   inset: 0;
@@ -836,36 +838,6 @@
   color: var(--color-primary-dark, #173f35);
 }
 
-/* Форма відгуку */
-.reviewFormField {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 14px;
-}
-
-.reviewFormField label {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-primary-dark, #173f35);
-}
-
-.reviewInput,
-.reviewTextarea {
-  width: 100%;
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--color-border-bg, #eaf0df);
-  background: var(--color-bg-page, #f7f8f4);
-  font-size: 14px;
-  color: var(--color-text-primary, #202c29);
-}
-
-.reviewTextarea {
-  min-height: 96px;
-  resize: vertical;
-}
-
 .modalFooterBtns {
   display: grid;
   grid-template-columns: 1fr 1.5fr;
@@ -884,6 +856,353 @@
   cursor: pointer;
 }
 
+/* Оверлей галереї (Product gallery) */
+.galleryModalBox {
+  background: var(--color-white, #ffffff);
+  border-radius: 16px;
+  padding: 20px 24px 24px;
+  width: 100%;
+  max-width: 920px;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
+}
+
+.galleryModalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.galleryModalTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-primary-dark, #173f35);
+  margin: 0;
+}
+
+.galleryModalBody {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 0;
+}
+
+.galleryModalImageWrap {
+  flex: 1;
+  background: var(--color-bg-page, #f7f8f4);
+  border-radius: 14px;
+  height: 460px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: hidden;
+}
+
+.galleryModalImage {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.galleryNavBtn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border-bg, #eaf0df);
+  background: var(--color-white, #ffffff);
+  color: var(--color-primary-dark, #173f35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.galleryNavBtn:hover:not(:disabled) {
+  background: var(--color-bg-page, #f7f8f4);
+  border-color: var(--color-primary-dark, #173f35);
+}
+
+.galleryNavBtn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.galleryModalThumbs {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 2px 0;
+}
+
+.galleryCounter {
+  text-align: center;
+  font-size: 13px;
+  color: var(--color-text-secondary, #7c8580);
+  margin: 0;
+}
+
+/* Поля вводу (Default / Hover / Focused / Error / Disabled) */
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.fieldLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary-dark, #173f35);
+}
+
+.requiredStar {
+  color: #dc2626;
+}
+
+.inputControl,
+.textareaControl {
+  width: 100%;
+  border-radius: 10px;
+  border: 1.5px solid transparent;
+  background: var(--color-bg-page, #f7f8f4);
+  font-size: 14px;
+  color: var(--color-text-primary, #202c29);
+  outline: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.inputControl {
+  height: 42px;
+  padding: 0 12px;
+}
+
+.textareaControl {
+  min-height: 110px;
+  padding: 12px 12px 26px;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.inputControl:hover:not(:disabled),
+.textareaControl:hover:not(:disabled) {
+  border-color: var(--color-accent-lime, #d4ee8e);
+}
+
+.inputControl:focus:not(:disabled),
+.textareaControl:focus:not(:disabled) {
+  border-color: var(--color-primary-dark, #173f35);
+  background: var(--color-white, #ffffff);
+}
+
+.inputControl:disabled,
+.textareaControl:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.controlError,
+.controlError:hover,
+.controlError:focus {
+  border-color: #dc2626 !important;
+}
+
+.fieldErrorText {
+  font-size: 12px;
+  color: #dc2626;
+  margin: 0;
+}
+
+.textareaWrap {
+  position: relative;
+}
+
+.charCounter {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  font-size: 11px;
+  color: var(--color-text-secondary, #7c8580);
+  pointer-events: none;
+}
+
+/* Інтерактивні зірочки у формі відгуку */
+.ratingInputRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.interactiveStars {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.starBtn {
+  background: none;
+  border: none;
+  padding: 2px;
+  cursor: pointer;
+  display: inline-flex;
+  transition: transform 0.12s ease;
+}
+
+.starBtn:hover {
+  transform: scale(1.12);
+}
+
+/* Модалка відгуку */
+.reviewModalBox {
+  background: var(--color-white, #ffffff);
+  border-radius: 16px;
+  padding: 24px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 92vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+.reviewProductPreview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--color-border-bg, #eaf0df);
+}
+
+.reviewProductThumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: var(--color-bg-page, #f7f8f4);
+  object-fit: contain;
+  padding: 4px;
+}
+
+.reviewProductName {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-primary-dark, #173f35);
+}
+
+.prosConsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.uploadBox {
+  border: 1.5px dashed #d1d5db;
+  border-radius: 10px;
+  padding: 12px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  color: var(--color-primary-dark, #173f35);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.uploadBox:hover {
+  border-color: var(--color-accent-lime, #d4ee8e);
+  background: var(--color-bg-page, #f7f8f4);
+}
+
+.uploadHint {
+  font-size: 11px;
+  color: var(--color-text-secondary, #7c8580);
+  display: block;
+}
+
+.uploadedFilesList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.uploadedFileChip {
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--color-bg-page, #f7f8f4);
+  color: var(--color-primary-dark, #173f35);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.reviewModerationNote {
+  text-align: center;
+  font-size: 12px;
+  color: var(--color-text-secondary, #7c8580);
+  margin: 12px 0 0;
+}
+
+/* Екран успіху (Review/Success) */
+.successState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 20px 8px 8px;
+}
+
+.successIconCircle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-accent-lime, #d4ee8e);
+  color: var(--color-primary-dark, #173f35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Модалка вибору міста (Overlay/delivery) */
+.cityChipsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 20px;
+}
+
+.cityChip {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background: var(--color-white, #ffffff);
+  color: var(--color-primary-dark, #173f35);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cityChipActive {
+  background: var(--color-accent-lime, #d4ee8e);
+  border-color: var(--color-accent-lime, #d4ee8e);
+  font-weight: 600;
+}
+
+.closeCityFooter {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Адаптив */
 @media (max-width: 960px) {
   .heroGrid {
     grid-template-columns: 1fr;
