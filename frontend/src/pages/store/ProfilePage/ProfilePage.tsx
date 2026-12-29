@@ -14,6 +14,11 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/features/auth/model/useAuth';
 import { useWishlist } from '@/features/wishlist/model/useWishlist';
+import {
+  useCart,
+  type DeliverySettings,
+  type PaymentMethod,
+} from '@/features/cart/model/useCart';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import styles from './ProfilePage.module.css';
 
@@ -26,6 +31,40 @@ type DeliveryMethod =
   | 'lumo_postomat'
   | 'np_branch'
   | 'np_postomat';
+
+const DELIVERY_TO_CTX: Record<DeliveryMethod, DeliverySettings['method']> = {
+  store: 'lumo_store',
+  pickup: 'lumo_pickup',
+  courier: 'lumo_courier',
+  lumo_postomat: 'lumo_locker',
+  np_branch: 'np_branch',
+  np_postomat: 'np_locker',
+};
+
+const CTX_TO_DELIVERY: Record<DeliverySettings['method'], DeliveryMethod> = {
+  lumo_store: 'store',
+  lumo_pickup: 'pickup',
+  lumo_courier: 'courier',
+  lumo_locker: 'lumo_postomat',
+  np_branch: 'np_branch',
+  np_locker: 'np_postomat',
+};
+
+const PAYMENT_TO_CTX: Record<string, PaymentMethod> = {
+  cod: 'cod',
+  pay_now: 'pay_now',
+  card_individual: 'bank_individual',
+  card_legal: 'bank_business',
+  credit: 'installments',
+};
+
+const CTX_TO_PAYMENT: Record<PaymentMethod, string> = {
+  cod: 'cod',
+  pay_now: 'pay_now',
+  bank_individual: 'card_individual',
+  bank_business: 'card_legal',
+  installments: 'credit',
+};
 
 interface DeliveryOption {
   id: DeliveryMethod;
@@ -384,6 +423,13 @@ export function ProfilePage({
 }) {
   const { user, logout } = useAuth();
   const { items: wishlistItems, removeFromWishlist } = useWishlist();
+  const {
+    orders,
+    cancelOrder,
+    deliverySettings,
+    paymentMethod: savedPaymentMethod,
+    updateDeliveryAndPayment,
+  } = useCart();
   const { language } = useTranslation();
   const navigate = useNavigate();
 
@@ -414,12 +460,16 @@ export function ProfilePage({
   const [paymentOpen, setPaymentOpen] = useState(false);
 
   // Доставка і оплата
-  const [city, setCity] = useState('м.Вінниця');
-  const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>('store');
+  const [city, setCity] = useState(deliverySettings.city || 'м.Вінниця');
+  const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>(
+    CTX_TO_DELIVERY[deliverySettings.method] ?? 'store'
+  );
   const [showAllDelivery, setShowAllDelivery] = useState(false);
-  const [branch, setBranch] = useState('');
+  const [branch, setBranch] = useState(deliverySettings.branch || '');
   const [otherRecipient, setOtherRecipient] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState('pay_now');
+  const [paymentMethod, setPaymentMethod] = useState(
+    CTX_TO_PAYMENT[savedPaymentMethod] ?? 'pay_now'
+  );
 
   // Сповіщення
   const [topics, setTopics] = useState<string[]>([NOTIFICATION_TOPICS[0]]);
@@ -448,6 +498,15 @@ export function ProfilePage({
   };
 
   const handleSave = () => {
+    updateDeliveryAndPayment(
+      {
+        method: DELIVERY_TO_CTX[deliveryMethod],
+        city,
+        address: deliverySettings.address || '',
+        branch,
+      },
+      PAYMENT_TO_CTX[paymentMethod] ?? 'cod'
+    );
     setSavedNotice(true);
     setTimeout(() => setSavedNotice(false), 3000);
   };
@@ -811,22 +870,114 @@ export function ProfilePage({
                 isOpen={ordersOpen}
                 onToggle={() => setOrdersOpen((prev) => !prev)}
               >
-                <div className={styles.emptyOrders}>
-                  <Package size={64} className={styles.emptyIcon} />
-                  <h3>
-                    {language === 'ua'
-                      ? 'Список замовлень порожній'
-                      : 'Your order list is empty'}
-                  </h3>
-                  <p>
-                    {language === 'ua'
-                      ? 'Ви ще нічого не замовляли, але це легко виправити!'
-                      : 'You have not ordered anything yet, but that is easy to fix!'}
-                  </p>
-                  <Link to="/catalog" className={styles.limeBtn}>
-                    {language === 'ua' ? 'До покупок' : 'Go shopping'}
-                  </Link>
-                </div>
+                {orders.length === 0 ? (
+                  <div className={styles.emptyOrders}>
+                    <Package size={64} className={styles.emptyIcon} />
+                    <h3>
+                      {language === 'ua'
+                        ? 'Список замовлень порожній'
+                        : 'Your order list is empty'}
+                    </h3>
+                    <p>
+                      {language === 'ua'
+                        ? 'Ви ще нічого не замовляли, але це легко виправити!'
+                        : 'You have not ordered anything yet, but that is easy to fix!'}
+                    </p>
+                    <Link to="/catalog" className={styles.limeBtn}>
+                      {language === 'ua' ? 'До покупок' : 'Go shopping'}
+                    </Link>
+                  </div>
+                ) : (
+                  <div className={styles.stack}>
+                    {orders.map((order) => {
+                      const isCancelled = order.status === 'cancelled';
+
+                      return (
+                        <div key={order.id} className={styles.card}>
+                          <div
+                            style={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              marginBottom: 8,
+                              gap: 12,
+                            }}
+                          >
+                            <strong>
+                              {language === 'ua' ? 'Замовлення' : 'Order'} №{' '}
+                              {order.number}
+                            </strong>
+                            <span style={{ fontSize: 13, color: '#6b7280' }}>
+                              {order.createdAt}
+                            </span>
+                          </div>
+                          <div
+                            style={{
+                              fontSize: 14,
+                              color: '#374151',
+                              marginBottom: 6,
+                            }}
+                          >
+                            {order.deliveryLabel} • {order.paymentLabel}
+                          </div>
+                          <div
+                            style={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              fontWeight: 600,
+                              marginBottom: 10,
+                            }}
+                          >
+                            <span>
+                              {order.itemsCount}{' '}
+                              {language === 'ua' ? 'тов.' : 'items'}
+                            </span>
+                            <span>
+                              {order.totalAmount.toLocaleString('uk-UA')} ₴
+                            </span>
+                          </div>
+                          <div
+                            style={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              gap: 12,
+                            }}
+                          >
+                            <span
+                              style={{
+                                fontSize: 13,
+                                fontWeight: 600,
+                                color: isCancelled ? '#dc2626' : '#15803d',
+                              }}
+                            >
+                              {isCancelled
+                                ? language === 'ua'
+                                  ? 'Скасовано'
+                                  : 'Cancelled'
+                                : language === 'ua'
+                                  ? 'Активне'
+                                  : 'Active'}
+                            </span>
+
+                            {!isCancelled && (
+                              <button
+                                type="button"
+                                className={styles.removeWishBtn}
+                                onClick={() => cancelOrder(order.id)}
+                              >
+                                {language === 'ua'
+                                  ? 'Скасувати замовлення'
+                                  : 'Cancel order'}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </Accordion>
 
               <Accordion
@@ -887,39 +1038,51 @@ export function ProfilePage({
                 </div>
               ) : (
                 <div className={styles.wishlistGrid}>
-                  {wishlistItems.map((item) => (
-                    <div key={item.id} className={styles.wishlistCard}>
-                      <Link
-                        to={`/product/${item.id}`}
-                        className={styles.wishlistInfo}
-                      >
-                        {item.imageUrl && (
-                          <img
-                            src={item.imageUrl}
-                            alt={item.name}
-                            className={styles.wishlistImg}
-                          />
-                        )}
-                        <div>
-                          <div className={styles.wishlistName}>
-                            {language === 'en' && item.nameEn
-                              ? item.nameEn
-                              : item.name}
+                  {wishlistItems.map((item) => {
+                    const isStringItem = typeof item === 'string';
+                    const itemId = isStringItem ? item : item.id;
+                    const itemName = isStringItem
+                      ? item
+                      : language === 'en' && item.nameEn
+                        ? item.nameEn
+                        : item.name;
+                    const itemPrice = isStringItem ? undefined : item.price;
+                    const itemImage = isStringItem ? undefined : item.imageUrl;
+
+                    return (
+                      <div key={itemId} className={styles.wishlistCard}>
+                        <Link
+                          to={`/product/${itemId}`}
+                          className={styles.wishlistInfo}
+                        >
+                          {itemImage && (
+                            <img
+                              src={itemImage}
+                              alt={itemName}
+                              className={styles.wishlistImg}
+                            />
+                          )}
+                          <div>
+                            <div className={styles.wishlistName}>
+                              {itemName}
+                            </div>
+                            {typeof itemPrice === 'number' && (
+                              <div className={styles.wishlistPrice}>
+                                {itemPrice.toLocaleString('uk-UA')} ₴
+                              </div>
+                            )}
                           </div>
-                          <div className={styles.wishlistPrice}>
-                            {item.price.toLocaleString('uk-UA')} ₴
-                          </div>
-                        </div>
-                      </Link>
-                      <button
-                        type="button"
-                        className={styles.removeWishBtn}
-                        onClick={() => removeFromWishlist(item.id)}
-                      >
-                        {language === 'ua' ? 'Видалити' : 'Remove'}
-                      </button>
-                    </div>
-                  ))}
+                        </Link>
+                        <button
+                          type="button"
+                          className={styles.removeWishBtn}
+                          onClick={() => removeFromWishlist(itemId)}
+                        >
+                          {language === 'ua' ? 'Видалити' : 'Remove'}
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>

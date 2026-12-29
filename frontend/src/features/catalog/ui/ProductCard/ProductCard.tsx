@@ -3,6 +3,7 @@ import { Heart, ShoppingCart, ArrowRight } from 'lucide-react';
 import { StarRating } from '@/shared/ui/StarRating/StarRating';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { useWishlist } from '@/features/wishlist/model/useWishlist';
+import { useCart } from '@/features/cart/model/useCart';
 import styles from './ProductCard.module.css';
 import wishlistStyles from '@/features/wishlist/ui/WishlistButton.module.css';
 
@@ -33,6 +34,7 @@ export function ProductCard({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { isInWishlist, toggleWishlist } = useWishlist();
+  const { addToCart } = useCart();
 
   const isLiked = isInWishlist(String(product.id));
 
@@ -53,7 +55,19 @@ export function ProductCard({
   };
 
   const handleAddToCartClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
     e.stopPropagation();
+    addToCart({
+      id: String(product.id),
+      productId: String(product.id),
+      name: product.name,
+      price: product.price,
+      oldPrice: product.oldPrice,
+      imageUrl: product.imageUrl,
+      rating: product.rating,
+      badge: product.badge,
+      badgeVariant: product.badgeVariant,
+    });
     onAddToCart?.(product);
   };
 
