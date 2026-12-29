@@ -412,11 +412,11 @@ public static class CatalogSeeder
                 IsFeatured = false,
                 BrandId = apple.Id,
                 CategoryId = phones.Id,
-                Images = [new ProductImage { ImageUrl = "/uploads/products/phones/iphone/iphone-14-128-midnightavif.png", IsMain = true, DisplayOrder = 1 }]
+                Images = [new ProductImage { ImageUrl = "/uploads/products/phones/iphone/iphone-14-128-midnight.png", IsMain = true, DisplayOrder = 1 }]
             },
             new()
             {
-                Name = "Apple iPhone 15 128 GB Pink",
+                Name = "Apple iPhone 15 128 GB Pink",   
                 NameEn = "Apple iPhone 15 128 GB Pink",
                 Description = "Смартфон Apple iPhone 15 із Dynamic Island, USB-C та камерою 48 МП.",
                 DescriptionEn = "Apple iPhone 15 smartphone with Dynamic Island, USB-C, and 48 MP camera.",
