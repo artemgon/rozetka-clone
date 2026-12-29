@@ -1,9 +1,10 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Heart, ShoppingCart, ArrowRight } from 'lucide-react';
 import { StarRating } from '@/shared/ui/StarRating/StarRating';
 import { useTranslation } from '@/shared/i18n/useTranslation';
+import { useWishlist } from '@/features/wishlist/model/useWishlist';
 import styles from './ProductCard.module.css';
+import wishlistStyles from '@/features/wishlist/ui/WishlistButton.module.css';
 
 export interface ProductCardItem {
   id: string;
@@ -31,15 +32,23 @@ export function ProductCard({
 }: ProductCardProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [isLiked, setIsLiked] = useState(false);
+  const { isInWishlist, toggleWishlist } = useWishlist();
+
+  const isLiked = isInWishlist(String(product.id));
 
   const handleCardClick = () => {
     navigate(`/product/${product.id}`);
   };
 
   const handleWishlistClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
     e.stopPropagation();
-    setIsLiked((prev) => !prev);
+    toggleWishlist({
+      id: String(product.id),
+      name: product.name,
+      price: product.price,
+      imageUrl: product.imageUrl,
+    });
     onToggleWishlist?.(product);
   };
 
@@ -77,7 +86,9 @@ export function ProductCard({
 
         <button
           type="button"
-          className={`${styles.wishlistBtn} ${isLiked ? styles.wishlistBtnActive : ''}`}
+          className={`${styles.wishlistBtn} ${wishlistStyles.wishlistBtn} ${
+            isLiked ? wishlistStyles.wishlistActive : ''
+          }`}
           aria-label={t.common.wishlist}
           aria-pressed={isLiked}
           onClick={handleWishlistClick}
@@ -85,7 +96,9 @@ export function ProductCard({
           <Heart
             size={18}
             strokeWidth={1.7}
-            fill={isLiked ? 'currentColor' : 'none'}
+            className={wishlistStyles.heartIcon}
+            fill={isLiked ? '#ef4444' : 'none'}
+            stroke={isLiked ? '#ef4444' : 'currentColor'}
           />
         </button>
       </div>

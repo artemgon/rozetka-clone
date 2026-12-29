@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json.Serialization;
 using RozetkaClone.Modules.Identity.Application.Interfaces;
@@ -17,21 +15,50 @@ public sealed class ExternalAuthValidator(HttpClient httpClient) : IExternalAuth
         return provider.Trim().ToLowerInvariant() switch
         {
             "google" => await ValidateGoogleAsync(idOrAccessToken, cancellationToken),
-            "facebook" => await ValidateFacebookAsync(idOrAccessToken, cancellationToken),  
+            "facebook" => await ValidateFacebookAsync(idOrAccessToken, cancellationToken),
             _ => null
         };
     }
 
-    private async Task<ExternalUserInfo?> ValidateGoogleAsync(string idToken, CancellationToken cancellationToken)
+    private async Task<ExternalUserInfo?> ValidateGoogleAsync(
+        string token,
+        CancellationToken cancellationToken)
     {
+        // 1. Спершу пробуємо як OAuth2 access_token (initTokenClient popup)
+        using var userInfoRequest = new HttpRequestMessage(
+            HttpMethod.Get,
+            "https://www.googleapis.com/oauth2/v3/userinfo");
+        userInfoRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        using var userInfoResponse = await httpClient.SendAsync(userInfoRequest, cancellationToken);
+        if (userInfoResponse.IsSuccessStatusCode)
+        {
+            var userInfo = await userInfoResponse.Content
+                .ReadFromJsonAsync<GoogleTokenPayload>(cancellationToken);
+
+            if (userInfo is not null &&
+                !string.IsNullOrWhiteSpace(userInfo.Email) &&
+                !string.IsNullOrWhiteSpace(userInfo.Sub))
+            {
+                return new ExternalUserInfo(
+                    Provider: "Google",
+                    ProviderKey: userInfo.Sub,
+                    Email: userInfo.Email,
+                    FirstName: userInfo.GivenName ?? userInfo.Name ?? userInfo.Email.Split('@')[0],
+                    LastName: userInfo.FamilyName ?? string.Empty,
+                    AvatarUrl: userInfo.Picture);
+            }
+        }
+
+        // 2. Fallback: якщо передано ID token (JWT)
         var response = await httpClient.GetAsync(
-            $"https://oauth2.googleapis.com/tokeninfo?id_token={Uri.EscapeDataString(idToken)}",
+            $"https://oauth2.googleapis.com/tokeninfo?id_token={Uri.EscapeDataString(token)}",
             cancellationToken);
         if (!response.IsSuccessStatusCode)
             return null;
 
         var payload = await response.Content.ReadFromJsonAsync<GoogleTokenPayload>(cancellationToken);
-        if (payload is null || string.IsNullOrWhiteSpace(payload.Email) || string.IsNullOrEmpty(payload.Sub))
+        if (payload is null || string.IsNullOrWhiteSpace(payload.Email) || string.IsNullOrWhiteSpace(payload.Sub))
             return null;
 
         return new ExternalUserInfo(
@@ -43,7 +70,9 @@ public sealed class ExternalAuthValidator(HttpClient httpClient) : IExternalAuth
             AvatarUrl: payload.Picture);
     }
 
-    private async Task<ExternalUserInfo?> ValidateFacebookAsync(string accessToken, CancellationToken cancellationToken)
+    private async Task<ExternalUserInfo?> ValidateFacebookAsync(
+        string accessToken,
+        CancellationToken cancellationToken)
     {
         var response = await httpClient.GetAsync(
             $"https://graph.facebook.com/me?fields=id,email,first_name,last_name,picture.type(large)&access_token={Uri.EscapeDataString(accessToken)}",
