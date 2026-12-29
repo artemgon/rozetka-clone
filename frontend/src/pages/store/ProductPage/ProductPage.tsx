@@ -31,6 +31,7 @@ import {
   type ProductCardItem,
 } from '@/features/catalog/ui/ProductCard/ProductCard';
 import { useWishlist } from '@/features/wishlist/model/useWishlist';
+import { useCart } from '@/features/cart/model/useCart';
 import styles from './ProductPage.module.css';
 import wishlistStyles from '@/features/wishlist/ui/WishlistButton.module.css';
 
@@ -189,6 +190,7 @@ export function ProductPage() {
   const { productId } = useParams<{ productId: string }>();
   const { language } = useTranslation();
   const { isInWishlist, toggleWishlist } = useWishlist();
+  const { addToCart } = useCart();
   const thumbsRef = useRef<HTMLDivElement>(null);
 
   const [product, setProduct] = useState<ApiProduct | null>(null);
@@ -209,7 +211,6 @@ export function ProductPage() {
   const [isSortOpen, setIsSortOpen] = useState(false);
   const [visibleReviewsCount, setVisibleReviewsCount] = useState(5);
 
-  // Стани форми додавання відгуку
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
   const [isReviewSubmitted, setIsReviewSubmitted] = useState(false);
   const [reviewRating, setReviewRating] = useState(0);
@@ -479,7 +480,6 @@ export function ProductPage() {
         </button>
       </div>
 
-      {/* Основний блок */}
       <section id="section-about" className={styles.heroGrid}>
         <div className={styles.galleryCol}>
           <div
@@ -621,7 +621,25 @@ export function ProductPage() {
           </div>
 
           <div className={styles.actionsRow}>
-            <button type="button" className={styles.addToCartBtn}>
+            <button
+              type="button"
+              className={styles.addToCartBtn}
+              onClick={() =>
+                addToCart({
+                  id: `${product.id}-${selectedColor.id}-${selectedStorage}`,
+                  productId: String(product.id),
+                  name: product.name,
+                  nameEn: product.nameEn ?? undefined,
+                  price: product.price,
+                  oldPrice: product.oldPrice ?? undefined,
+                  imageUrl: images[0],
+                  rating: product.averageRating,
+                  selectedColor:
+                    language === 'ua' ? selectedColor.labelUa : selectedColor.labelEn,
+                  selectedStorage,
+                })
+              }
+            >
               <ShoppingCart size={18} />
               <span>{language === 'ua' ? 'До кошика' : 'Add to cart'}</span>
             </button>
@@ -723,7 +741,6 @@ export function ProductPage() {
         </div>
       </section>
 
-      {/* Характеристики */}
       <section id="section-specs" className={styles.section}>
         <h2 className={styles.sectionTitle}>
           {language === 'ua' ? 'Характеристики' : 'Specifications'}
@@ -766,7 +783,6 @@ export function ProductPage() {
         )}
       </section>
 
-      {/* Опис */}
       <section id="section-desc" className={styles.section}>
         <h2 className={styles.sectionTitle}>
           {language === 'ua' ? 'Опис' : 'Description'}
@@ -784,7 +800,6 @@ export function ProductPage() {
         </div>
       </section>
 
-      {/* Відгуки */}
       <section id="section-reviews" className={styles.section}>
         <div className={styles.reviewsTopBar}>
           <div className={styles.reviewsLeft}>
@@ -900,7 +915,6 @@ export function ProductPage() {
         )}
       </section>
 
-      {/* З цим також купують */}
       <section className={styles.section}>
         <div className={styles.relatedHeader}>
           <h2 className={styles.sectionTitle} style={{ margin: 0 }}>
@@ -918,7 +932,6 @@ export function ProductPage() {
         </div>
       </section>
 
-      {/* Оверлей галереї (Product gallery) */}
       {isGalleryModalOpen && (
         <div
           className={styles.modalOverlay}
@@ -994,7 +1007,6 @@ export function ProductPage() {
         </div>
       )}
 
-      {/* Модальне вікно вибору міста (Overlay/delivery) */}
       {isCityModalOpen && (
         <div
           className={styles.modalOverlay}
@@ -1059,7 +1071,6 @@ export function ProductPage() {
         </div>
       )}
 
-      {/* Модальне вікно "Залишити відгук" */}
       {isReviewModalOpen && (
         <div className={styles.modalOverlay} onClick={closeReviewModal}>
           <div
@@ -1109,7 +1120,6 @@ export function ProductPage() {
                   <span className={styles.reviewProductName}>{title}</span>
                 </div>
 
-                {/* Ваша оцінка */}
                 <div className={styles.fieldGroup}>
                   <div className={styles.ratingInputRow}>
                     <div>
@@ -1152,7 +1162,6 @@ export function ProductPage() {
                   )}
                 </div>
 
-                {/* Ваше ім'я */}
                 <div className={styles.fieldGroup}>
                   <label className={styles.fieldLabel}>
                     Ваше імʼя<span className={styles.requiredStar}>*</span>
@@ -1176,7 +1185,6 @@ export function ProductPage() {
                   )}
                 </div>
 
-                {/* Ваш відгук */}
                 <div className={styles.fieldGroup}>
                   <label className={styles.fieldLabel}>
                     Ваш відгук<span className={styles.requiredStar}>*</span>
@@ -1203,7 +1211,6 @@ export function ProductPage() {
                   )}
                 </div>
 
-                {/* Переваги / Недоліки */}
                 <div className={styles.prosConsGrid}>
                   <div className={styles.fieldGroup}>
                     <label className={styles.fieldLabel}>Переваги</label>
@@ -1227,7 +1234,6 @@ export function ProductPage() {
                   </div>
                 </div>
 
-                {/* Додати фото */}
                 <div className={styles.fieldGroup}>
                   <label className={styles.uploadBox}>
                     <Plus size={18} />

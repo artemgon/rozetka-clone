@@ -19,6 +19,7 @@ import { CategoryMenu } from '@/features/catalog/ui/CategoryMenu/CategoryMenu';
 import { Footer } from './Footer/Footer';
 import styles from './StoreLayout.module.css';
 import { useAuth } from '@/features/auth/model/useAuth';
+import { useCart } from '@/features/cart/model/useCart';
 
 interface StoreLayoutProps {
   children: ReactNode;
@@ -36,6 +37,7 @@ export function StoreLayout({ children }: StoreLayoutProps) {
   const [query, setQuery] = useState(urlSearch);
 
   const { isAuthenticated } = useAuth();
+  const { totalCount } = useCart();
 
   // Синхронізація інпуту з URL без useEffect
   if (urlSearch !== prevUrlSearch) {
@@ -255,15 +257,18 @@ export function StoreLayout({ children }: StoreLayoutProps) {
             </Link>
             <Link to="/cart" className={styles.iconAction}>
               <ShoppingCart size={20} />
-              <span>{t.common.cart}</span>
+              <span>
+                {t.common.cart}
+                {totalCount > 0 ? ` (${totalCount})` : ''}
+              </span>
             </Link>
             <Link
-                  to={isAuthenticated ? '/profile' : '/auth'}
-                  className={styles.iconAction}
-                >
-                  <User size={20} />
-                  <span>{t.common.profile}</span>
-                </Link>
+              to={isAuthenticated ? '/profile' : '/auth'}
+              className={styles.iconAction}
+            >
+              <User size={20} />
+              <span>{t.common.profile}</span>
+            </Link>
           </div>
 
           <div className={styles.langSwitch}>
