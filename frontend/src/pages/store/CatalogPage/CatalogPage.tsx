@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ChevronDown, ChevronUp, X } from 'lucide-react';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { resolveImageUrl } from '@/shared/lib/imageUrl';
@@ -54,6 +54,8 @@ type SortValue = (typeof SORT_OPTIONS)[number]['value'];
 
 export function CatalogPage() {
   const { categoryId } = useParams<{ categoryId: string }>();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const searchQuery = searchParams.get('search')?.trim() ?? '';
   const { language } = useTranslation();
 
   const [categories, setCategories] = useState<ApiCategory[]>([]);
@@ -109,13 +111,16 @@ export function CatalogPage() {
   }, []);
 
   useEffect(() => {
-    if (isLoading || hasChildren) return;
+    if (isLoading || (hasChildren && !searchQuery)) return;
 
     let isCancelled = false;
-    const targetCategoryId = numericId ?? findPhonesCategoryId(categories);
+    const targetCategoryId = searchQuery
+      ? numericId ?? undefined
+      : numericId ?? findPhonesCategoryId(categories);
 
     fetchProducts({
       categoryId: targetCategoryId,
+      search: searchQuery || undefined,
       pageNumber: 1,
       pageSize: 100,
     })
@@ -132,7 +137,7 @@ export function CatalogPage() {
     return () => {
       isCancelled = true;
     };
-  }, [isLoading, hasChildren, numericId, categories]);
+  }, [isLoading, hasChildren, numericId, categories, searchQuery]);
 
   // Динамічний список брендів із реальних товарів
   const availableBrands = useMemo(() => {
@@ -218,6 +223,12 @@ export function CatalogPage() {
     setVisibleLimit(ITEMS_PER_PAGE);
   };
 
+  const clearSearch = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete('search');
+    setSearchParams(next);
+  };
+
   const resetFilters = () => {
     setSelectedBrands([]);
     setMinPrice('');
@@ -226,9 +237,11 @@ export function CatalogPage() {
     setOnlyDiscount(false);
     setCurrentPage(1);
     setVisibleLimit(ITEMS_PER_PAGE);
+    if (searchQuery) clearSearch();
   };
 
   const hasActiveFilters =
+    Boolean(searchQuery) ||
     selectedBrands.length > 0 ||
     onlyInStock ||
     onlyDiscount ||
@@ -298,14 +311,18 @@ export function CatalogPage() {
 
       <header className={styles.header}>
         <h1 className={styles.title}>
-          {currentCategory
-            ? getLabel(currentCategory)
-            : language === 'ua'
-              ? 'Телефони'
-              : 'Phones'}
+          {searchQuery
+            ? language === 'ua'
+              ? `Результати пошуку: «${searchQuery}»`
+              : `Search results: "${searchQuery}"`
+            : currentCategory
+              ? getLabel(currentCategory)
+              : language === 'ua'
+                ? 'Телефони'
+                : 'Phones'}
         </h1>
         <p className={styles.subtitle}>
-          {hasChildren
+          {hasChildren && !searchQuery
             ? language === 'ua'
               ? 'Технології для твого щодня'
               : 'Everything you need for every day'
@@ -315,7 +332,7 @@ export function CatalogPage() {
         </p>
       </header>
 
-      {hasChildren && currentCategory ? (
+      {hasChildren && currentCategory && !searchQuery ? (
         <div className={styles.subcategoriesGrid}>
           {visibleChildren.map((sub) => (
             <Link
@@ -341,6 +358,20 @@ export function CatalogPage() {
         <>
           <div className={styles.toolbar}>
             <div className={styles.chips}>
+              {searchQuery && (
+                <button
+                  type="button"
+                  className={styles.chip}
+                  onClick={clearSearch}
+                >
+                  <span>
+                    {language === 'ua'
+                      ? `Пошук: ${searchQuery}`
+                      : `Search: ${searchQuery}`}
+                  </span>
+                  <X size={13} />
+                </button>
+              )}
               {selectedBrands.map((brand) => (
                 <button
                   key={brand}
