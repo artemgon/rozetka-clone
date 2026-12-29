@@ -254,6 +254,74 @@
   color: var(--color-primary-dark);
 }
 
+/* Подвійний повзунок ціни */
+.rangeSliderWrap {
+  position: relative;
+  width: 100%;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.rangeTrack {
+  position: absolute;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #e5e9df;
+}
+
+.rangeTrackActive {
+  position: absolute;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-primary-dark, #173f35);
+}
+
+.rangeInput {
+  position: absolute;
+  width: 100%;
+  height: 6px;
+  background: none;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+}
+
+.rangeInput::-webkit-slider-thumb {
+  pointer-events: auto;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-white, #ffffff);
+  border: 2.5px solid var(--color-primary-dark, #173f35);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.rangeInput::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+.rangeInput::-moz-range-thumb {
+  pointer-events: auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-white, #ffffff);
+  border: 2.5px solid var(--color-primary-dark, #173f35);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.rangeInput::-moz-range-thumb:hover {
+  transform: scale(1.1);
+}
+
 .checkboxList {
   display: flex;
   flex-direction: column;

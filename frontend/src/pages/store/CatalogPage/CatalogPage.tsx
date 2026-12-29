@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ChevronDown, ChevronUp, X } from 'lucide-react';
 import { useTranslation } from '@/shared/i18n/useTranslation';
@@ -8,11 +8,9 @@ import {
   fetchProducts,
   mapProductToCard,
   type ApiCategory,
+  type ApiProduct,
 } from '@/features/catalog/api/catalogApi';
-import {
-  ProductCard,
-  type ProductCardItem,
-} from '@/features/catalog/ui/ProductCard/ProductCard';
+import { ProductCard } from '@/features/catalog/ui/ProductCard/ProductCard';
 import styles from './CatalogPage.module.css';
 
 function findCategoryPath(
@@ -42,15 +40,6 @@ function findPhonesCategoryId(categories: ApiCategory[]): number | undefined {
   return undefined;
 }
 
-function shuffleArray<T>(items: T[]): T[] {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
 const COLUMNS = 3;
 const ITEMS_PER_PAGE = 15;
 
@@ -61,34 +50,28 @@ const SORT_OPTIONS = [
   { value: 'price_desc', labelUa: 'Від дорожчих до дешевших', labelEn: 'Price: high to low' },
 ] as const;
 
-const BRANDS = [
-  'Apple',
-  'Samsung',
-  'Xiaomi',
-  'Motorola',
-  'POCO',
-  'realme',
-  'Nokia',
-  'Infinix',
-  'TECNO',
-  'nubia',
-];
+type SortValue = (typeof SORT_OPTIONS)[number]['value'];
 
 export function CatalogPage() {
   const { categoryId } = useParams<{ categoryId: string }>();
   const { language } = useTranslation();
 
   const [categories, setCategories] = useState<ApiCategory[]>([]);
-  const [products, setProducts] = useState<ProductCardItem[]>([]);
+  const [rawProducts, setRawProducts] = useState<ApiProduct[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const [sortBy, setSortBy] = useState<string>('popular');
+  const [sortBy, setSortBy] = useState<SortValue>('popular');
   const [isSortOpen, setIsSortOpen] = useState(false);
-  const [selectedBrands, setSelectedBrands] = useState<string[]>(['Apple']);
-  const [onlyInStock, setOnlyInStock] = useState(true);
+
+  const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
+  const [minPrice, setMinPrice] = useState<string>('');
+  const [maxPrice, setMaxPrice] = useState<string>('');
+  const [onlyInStock, setOnlyInStock] = useState(false);
   const [onlyDiscount, setOnlyDiscount] = useState(false);
   const [showAllBrands, setShowAllBrands] = useState(false);
+
   const [currentPage, setCurrentPage] = useState(1);
+  const [visibleLimit, setVisibleLimit] = useState(ITEMS_PER_PAGE);
 
   const numericId = categoryId ? Number(categoryId) : null;
   const path =
@@ -129,17 +112,18 @@ export function CatalogPage() {
     if (isLoading || hasChildren) return;
 
     let isCancelled = false;
-    const phonesCategoryId = findPhonesCategoryId(categories);
+    const targetCategoryId = numericId ?? findPhonesCategoryId(categories);
 
     fetchProducts({
-      categoryId: phonesCategoryId,
+      categoryId: targetCategoryId,
       pageNumber: 1,
-      pageSize: 50,
+      pageSize: 100,
     })
       .then((res) => {
         if (isCancelled) return;
-        const mapped = res.items.map((item) => mapProductToCard(item, language));
-        setProducts(shuffleArray(mapped));
+        setRawProducts(res.items);
+        setCurrentPage(1);
+        setVisibleLimit(ITEMS_PER_PAGE);
       })
       .catch((err) => {
         if (!isCancelled) console.error('Помилка завантаження товарів:', err);
@@ -148,7 +132,80 @@ export function CatalogPage() {
     return () => {
       isCancelled = true;
     };
-  }, [isLoading, hasChildren, categoryId, categories, language]);
+  }, [isLoading, hasChildren, numericId, categories]);
+
+  // Динамічний список брендів із реальних товарів
+  const availableBrands = useMemo(() => {
+    const unique = new Set<string>();
+    rawProducts.forEach((p) => {
+      if (p.brandName) unique.add(p.brandName);
+    });
+    return Array.from(unique).sort((a, b) => a.localeCompare(b));
+  }, [rawProducts]);
+
+  // Реальні межі цін для повзунка
+  const priceBounds = useMemo(() => {
+    if (rawProducts.length === 0) return { min: 0, max: 100000 };
+    let min = rawProducts[0].price;
+    let max = rawProducts[0].price;
+    for (const p of rawProducts) {
+      if (p.price < min) min = p.price;
+      if (p.price > max) max = p.price;
+    }
+    return { min: Math.floor(min), max: Math.ceil(max) };
+  }, [rawProducts]);
+
+  const sliderMinVal =
+    minPrice.trim() !== '' && !Number.isNaN(Number(minPrice))
+      ? Math.max(priceBounds.min, Math.min(Number(minPrice), priceBounds.max))
+      : priceBounds.min;
+
+  const sliderMaxVal =
+    maxPrice.trim() !== '' && !Number.isNaN(Number(maxPrice))
+      ? Math.min(priceBounds.max, Math.max(Number(maxPrice), priceBounds.min))
+      : priceBounds.max;
+
+  const rangeSpan = Math.max(1, priceBounds.max - priceBounds.min);
+  const leftPercent = ((sliderMinVal - priceBounds.min) / rangeSpan) * 100;
+  const rightPercent = ((sliderMaxVal - priceBounds.min) / rangeSpan) * 100;
+
+  // Фільтрування та сортування
+  const filteredAndSorted = useMemo(() => {
+    const parsedMin = minPrice.trim() ? Number(minPrice.replace(/\s+/g, '')) : null;
+    const parsedMax = maxPrice.trim() ? Number(maxPrice.replace(/\s+/g, '')) : null;
+
+    const filtered = rawProducts.filter((p) => {
+      if (selectedBrands.length > 0 && !selectedBrands.includes(p.brandName)) {
+        return false;
+      }
+      if (onlyInStock && p.stockQuantity <= 0) {
+        return false;
+      }
+      if (onlyDiscount && !(typeof p.oldPrice === 'number' && p.oldPrice > p.price)) {
+        return false;
+      }
+      if (parsedMin !== null && !Number.isNaN(parsedMin) && p.price < parsedMin) {
+        return false;
+      }
+      if (parsedMax !== null && !Number.isNaN(parsedMax) && p.price > parsedMax) {
+        return false;
+      }
+      return true;
+    });
+
+    return [...filtered].sort((a, b) => {
+      if (sortBy === 'price_asc') return a.price - b.price;
+      if (sortBy === 'price_desc') return b.price - a.price;
+      if (sortBy === 'reviews') return b.reviewsCount - a.reviewsCount;
+      // popular
+      return (b.salesCount || 0) - (a.salesCount || 0) || b.averageRating - a.averageRating;
+    });
+  }, [rawProducts, selectedBrands, onlyInStock, onlyDiscount, minPrice, maxPrice, sortBy]);
+
+  const mappedProducts = useMemo(
+    () => filteredAndSorted.map((item) => mapProductToCard(item, language)),
+    [filteredAndSorted, language]
+  );
 
   const getLabel = (cat: ApiCategory) =>
     language === 'en' && cat.nameEn ? cat.nameEn : cat.name;
@@ -157,23 +214,40 @@ export function CatalogPage() {
     setSelectedBrands((prev) =>
       prev.includes(brand) ? prev.filter((b) => b !== brand) : [...prev, brand]
     );
+    setCurrentPage(1);
+    setVisibleLimit(ITEMS_PER_PAGE);
   };
 
   const resetFilters = () => {
     setSelectedBrands([]);
+    setMinPrice('');
+    setMaxPrice('');
     setOnlyInStock(false);
     setOnlyDiscount(false);
+    setCurrentPage(1);
+    setVisibleLimit(ITEMS_PER_PAGE);
   };
+
+  const hasActiveFilters =
+    selectedBrands.length > 0 ||
+    onlyInStock ||
+    onlyDiscount ||
+    minPrice.trim() !== '' ||
+    maxPrice.trim() !== '';
 
   const activeSort =
     SORT_OPTIONS.find((opt) => opt.value === sortBy) ?? SORT_OPTIONS[0];
-  const displayedBrands = showAllBrands ? BRANDS : BRANDS.slice(0, 10);
+  const displayedBrands = showAllBrands
+    ? availableBrands
+    : availableBrands.slice(0, 10);
 
-  const totalPages = Math.max(1, Math.ceil(products.length / ITEMS_PER_PAGE));
-  const pagedProducts = products.slice(
+  const totalPages = Math.max(1, Math.ceil(mappedProducts.length / ITEMS_PER_PAGE));
+  const pagedProducts = mappedProducts.slice(
     (currentPage - 1) * ITEMS_PER_PAGE,
-    currentPage * ITEMS_PER_PAGE
+    (currentPage - 1) * ITEMS_PER_PAGE + visibleLimit
   );
+  const canShowMore =
+    (currentPage - 1) * ITEMS_PER_PAGE + visibleLimit < mappedProducts.length;
 
   if (isLoading) {
     return (
@@ -236,8 +310,8 @@ export function CatalogPage() {
               ? 'Технології для твого щодня'
               : 'Everything you need for every day'
             : language === 'ua'
-              ? `Знайдено ${products.length} товарів`
-              : `Found ${products.length} products`}
+              ? `Знайдено ${mappedProducts.length} товарів`
+              : `Found ${mappedProducts.length} products`}
         </p>
       </header>
 
@@ -282,13 +356,29 @@ export function CatalogPage() {
                 <button
                   type="button"
                   className={styles.chip}
-                  onClick={() => setOnlyInStock(false)}
+                  onClick={() => {
+                    setOnlyInStock(false);
+                    setCurrentPage(1);
+                  }}
                 >
                   <span>{language === 'ua' ? 'Є в наявності' : 'In stock'}</span>
                   <X size={13} />
                 </button>
               )}
-              {(selectedBrands.length > 0 || onlyInStock || onlyDiscount) && (
+              {onlyDiscount && (
+                <button
+                  type="button"
+                  className={styles.chip}
+                  onClick={() => {
+                    setOnlyDiscount(false);
+                    setCurrentPage(1);
+                  }}
+                >
+                  <span>{language === 'ua' ? 'Акційні' : 'On sale'}</span>
+                  <X size={13} />
+                </button>
+              )}
+              {hasActiveFilters && (
                 <button
                   type="button"
                   className={styles.resetBtn}
@@ -323,6 +413,7 @@ export function CatalogPage() {
                       onClick={() => {
                         setSortBy(opt.value);
                         setIsSortOpen(false);
+                        setCurrentPage(1);
                       }}
                     >
                       {language === 'ua' ? opt.labelUa : opt.labelEn}
@@ -345,45 +436,106 @@ export function CatalogPage() {
                 </div>
                 <div className={styles.priceInputs}>
                   <input
-                    type="text"
+                    type="number"
+                    min={priceBounds.min}
+                    max={sliderMaxVal}
                     className={styles.priceInput}
-                    defaultValue="29 999"
+                    placeholder={String(priceBounds.min)}
+                    value={minPrice}
+                    onChange={(e) => {
+                      setMinPrice(e.target.value);
+                      setCurrentPage(1);
+                    }}
                     aria-label="Min price"
                   />
                   <input
-                    type="text"
+                    type="number"
+                    min={sliderMinVal}
+                    max={priceBounds.max}
                     className={styles.priceInput}
-                    defaultValue="49 999"
+                    placeholder={String(priceBounds.max)}
+                    value={maxPrice}
+                    onChange={(e) => {
+                      setMaxPrice(e.target.value);
+                      setCurrentPage(1);
+                    }}
                     aria-label="Max price"
+                  />
+                </div>
+
+                <div className={styles.rangeSliderWrap}>
+                  <div className={styles.rangeTrack} />
+                  <div
+                    className={styles.rangeTrackActive}
+                    style={{
+                      left: `${leftPercent}%`,
+                      width: `${Math.max(0, rightPercent - leftPercent)}%`,
+                    }}
+                  />
+                  <input
+                    type="range"
+                    min={priceBounds.min}
+                    max={priceBounds.max}
+                    value={sliderMinVal}
+                    className={styles.rangeInput}
+                    onChange={(e) => {
+                      const next = Math.min(Number(e.target.value), sliderMaxVal);
+                      setMinPrice(String(next));
+                      setCurrentPage(1);
+                    }}
+                    aria-label="Min price slider"
+                  />
+                  <input
+                    type="range"
+                    min={priceBounds.min}
+                    max={priceBounds.max}
+                    value={sliderMaxVal}
+                    className={styles.rangeInput}
+                    onChange={(e) => {
+                      const next = Math.max(Number(e.target.value), sliderMinVal);
+                      setMaxPrice(String(next));
+                      setCurrentPage(1);
+                    }}
+                    aria-label="Max price slider"
                   />
                 </div>
               </div>
 
-              <div className={styles.filterGroup}>
-                <div className={styles.filterHeader}>
-                  <span>{language === 'ua' ? 'Бренд' : 'Brand'}</span>
+              {availableBrands.length > 0 && (
+                <div className={styles.filterGroup}>
+                  <div className={styles.filterHeader}>
+                    <span>{language === 'ua' ? 'Бренд' : 'Brand'}</span>
+                  </div>
+                  <div className={styles.checkboxList}>
+                    {displayedBrands.map((brand) => (
+                      <label key={brand} className={styles.checkboxLabel}>
+                        <input
+                          type="checkbox"
+                          className={styles.checkboxInput}
+                          checked={selectedBrands.includes(brand)}
+                          onChange={() => toggleBrand(brand)}
+                        />
+                        <span>{brand}</span>
+                      </label>
+                    ))}
+                  </div>
+                  {availableBrands.length > 10 && (
+                    <button
+                      type="button"
+                      className={styles.showAllBtn}
+                      onClick={() => setShowAllBrands((prev) => !prev)}
+                    >
+                      {showAllBrands
+                        ? language === 'ua'
+                          ? 'Згорнути'
+                          : 'Collapse'
+                        : language === 'ua'
+                          ? 'Показати всі'
+                          : 'Show all'}
+                    </button>
+                  )}
                 </div>
-                <div className={styles.checkboxList}>
-                  {displayedBrands.map((brand) => (
-                    <label key={brand} className={styles.checkboxLabel}>
-                      <input
-                        type="checkbox"
-                        className={styles.checkboxInput}
-                        checked={selectedBrands.includes(brand)}
-                        onChange={() => toggleBrand(brand)}
-                      />
-                      <span>{brand}</span>
-                    </label>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  className={styles.showAllBtn}
-                  onClick={() => setShowAllBrands((prev) => !prev)}
-                >
-                  {language === 'ua' ? 'Показати всі' : 'Show all'}
-                </button>
-              </div>
+              )}
 
               <div className={styles.filterGroup}>
                 <div className={styles.filterHeader}>
@@ -395,7 +547,10 @@ export function CatalogPage() {
                       type="checkbox"
                       className={styles.checkboxInput}
                       checked={onlyInStock}
-                      onChange={(e) => setOnlyInStock(e.target.checked)}
+                      onChange={(e) => {
+                        setOnlyInStock(e.target.checked);
+                        setCurrentPage(1);
+                      }}
                     />
                     <span>
                       {language === 'ua' ? 'Є в наявності' : 'In stock'}
@@ -406,7 +561,10 @@ export function CatalogPage() {
                       type="checkbox"
                       className={styles.checkboxInput}
                       checked={onlyDiscount}
-                      onChange={(e) => setOnlyDiscount(e.target.checked)}
+                      onChange={(e) => {
+                        setOnlyDiscount(e.target.checked);
+                        setCurrentPage(1);
+                      }}
                     />
                     <span>
                       {language === 'ua' ? 'Лише акційні товари' : 'On sale only'}
@@ -426,32 +584,44 @@ export function CatalogPage() {
               ) : (
                 <p className={styles.subtitle}>
                   {language === 'ua'
-                    ? 'У цій категорії поки немає товарів.'
-                    : 'No products in this category yet.'}
+                    ? 'За обраними фільтрами товарів не знайдено.'
+                    : 'No products match the selected filters.'}
                 </p>
               )}
 
-              {products.length > 0 && (
+              {mappedProducts.length > 0 && (
                 <div className={styles.paginationArea}>
-                  <button type="button" className={styles.loadMoreBtn}>
-                    {language === 'ua' ? 'Показати ще' : 'Show more'}
-                  </button>
-                  <div className={styles.pagination}>
-                    {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                      (page) => (
-                        <button
-                          key={page}
-                          type="button"
-                          className={`${styles.pageBtn} ${
-                            currentPage === page ? styles.pageBtnActive : ''
-                          }`}
-                          onClick={() => setCurrentPage(page)}
-                        >
-                          {page}
-                        </button>
-                      )
-                    )}
-                  </div>
+                  {canShowMore && (
+                    <button
+                      type="button"
+                      className={styles.loadMoreBtn}
+                      onClick={() => setVisibleLimit((prev) => prev + ITEMS_PER_PAGE)}
+                    >
+                      {language === 'ua' ? 'Показати ще' : 'Show more'}
+                    </button>
+                  )}
+                  {totalPages > 1 && (
+                    <div className={styles.pagination}>
+                      {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                        (page) => (
+                          <button
+                            key={page}
+                            type="button"
+                            className={`${styles.pageBtn} ${
+                              currentPage === page ? styles.pageBtnActive : ''
+                            }`}
+                            onClick={() => {
+                              setCurrentPage(page);
+                              setVisibleLimit(ITEMS_PER_PAGE);
+                              window.scrollTo({ top: 0, behavior: 'smooth' });
+                            }}
+                          >
+                            {page}
+                          </button>
+                        )
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
